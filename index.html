@@ -202,7 +202,7 @@
                 <span class="w-6 h-6 rounded-xl bg-white/20 flex items-center justify-center text-sm">🎯</span>
                 <span class="text-indigo-100">אזור מומלץ ברוטציה:</span>
               </div>
-              <span id="dash-recommended-site" class="font-extrabold bg-white/20 px-2.5 py-1 rounded-xl">ירך שמאל</span>
+              <span id="dash-recommended-site" class="font-extrabold bg-white/20 px-2.5 py-1 rounded-xl">בטן ימין</span>
             </div>
           </div>
         </div>
@@ -526,8 +526,10 @@
           <div class="flex items-center justify-between">
             <div>
               <h2 class="font-extrabold text-slate-900 text-base">רוטציית אזורי הזרקה</h2>
-              <p class="text-[11px] text-slate-500 mt-0.5">החלפת אזור שבועית מונעת גירוי בעור</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">החלפת צד שבועית בין בטן ימין לבטן שמאל</p>
             </div>
+            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-xl">2 אזורים</span>
+          </div>
             <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-xl">6 אזורים</span>
           </div>
 
@@ -991,11 +993,7 @@
 
     const INJECTION_SITES = [
       { id: 'abdomen-right', label: 'בטן ימין', icon: '🔵' },
-      { id: 'abdomen-left', label: 'בטן שמאל', icon: '🟣' },
-      { id: 'thigh-right', label: 'ירך ימין', icon: '🟢' },
-      { id: 'thigh-left', label: 'ירך שמאל', icon: '🟡' },
-      { id: 'arm-right', label: 'זרוע ימין', icon: '🟠' },
-      { id: 'arm-left', label: 'זרוע שמאל', icon: '🔴' }
+      { id: 'abdomen-left', label: 'בטן שמאל', icon: '🟣' }
     ];
 
     const SYMPTOMS_LIST = [
@@ -1035,7 +1033,7 @@
     let journalViewYear = 2026;
     let journalViewMonth = 11;
     let modalSelectedDose = '5';
-    let modalSelectedSite = 'thigh-left';
+    let modalSelectedSite = 'abdomen-right';
     let bannerTimer = null;
 
     // ==================== ENVIRONMENT & PWA ICON ====================
@@ -1112,7 +1110,14 @@
 
     function getSiteLabel(siteId) {
       const found = INJECTION_SITES.find(s => s.id === siteId);
-      return found ? found.label : siteId;
+      if (found) return found.label;
+      const legacyLabels = {
+        'thigh-right': 'ירך ימין',
+        'thigh-left': 'ירך שמאל',
+        'arm-right': 'זרוע ימין',
+        'arm-left': 'זרוע שמאל'
+      };
+      return legacyLabels[siteId] || siteId;
     }
 
     function getWorkoutIcon(type) {
@@ -1149,8 +1154,8 @@
         injections: [
           { id: 101, date: inj1, time: '20:30', dose: '2.5', site: 'abdomen-right', note: 'זריקה ראשונה, עבר חלק!' },
           { id: 102, date: inj2, time: '20:15', dose: '2.5', site: 'abdomen-left', note: '' },
-          { id: 103, date: inj3, time: '20:45', dose: '2.5', site: 'thigh-right', note: 'שובע מורגש מיד' },
-          { id: 104, date: inj4, time: '20:30', dose: '2.5', site: 'thigh-left', note: '' },
+          { id: 103, date: inj3, time: '20:45', dose: '2.5', site: 'abdomen-right', note: 'שובע מורגש מיד' },
+          { id: 104, date: inj4, time: '20:30', dose: '2.5', site: 'abdomen-left', note: '' },
           { id: 105, date: inj5, time: '20:30', dose: '5', site: 'abdomen-right', note: 'עלייה למינון 5 מ״ג' },
           { id: 106, date: inj6, time: '20:30', dose: '5', site: 'abdomen-left', note: 'הזרקה קלה, הקפדתי על מים' }
         ],
