@@ -378,7 +378,7 @@
           </div>
         </div>
 
-        <!-- Apple Health Shortcuts Quick Sync Card -->
+        <!-- Apple Health Shortcuts Quick Sync Card (Simple 4-Button Grid) -->
         <div class="bg-white rounded-3xl p-4 shadow-sm border border-rose-100 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -388,7 +388,7 @@
                   <h3 class="font-extrabold text-slate-900 text-sm">Apple Health</h3>
                   <span id="dash-health-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-[#FF2D55]">Shortcuts</span>
                 </div>
-                <p id="dash-health-sync-text" class="text-[11px] text-slate-500 truncate">משקל, שתייה, שינה, פעילות מוכנים לסנכרון</p>
+                <p id="dash-health-sync-text" class="text-[11px] text-slate-500 truncate">מוכן לסנכרון מול האייפון</p>
               </div>
             </div>
             <button type="button" onclick="switchTab('water')" class="text-[11px] font-bold text-slate-500 hover:text-slate-700 bg-slate-100 px-2.5 py-1.5 rounded-xl shrink-0">
@@ -396,15 +396,22 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="sendToAppleHealth()" class="bg-[#FF2D55] hover:bg-rose-600 text-white text-[11px] font-bold py-2.5 px-2 rounded-2xl shadow-sm active:scale-95 transition">
-              📤 שלח ל-Health
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="sendWeightToAppleHealth()" class="bg-[#FF2D55] hover:bg-rose-600 text-white text-xs font-bold py-2.5 px-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+              <span>⚖️</span>
+              <span>שלח משקל ל-Health</span>
             </button>
-            <button type="button" onclick="pullFromAppleHealth()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold py-2.5 px-2 rounded-2xl active:scale-95 transition">
-              📥 משוך נתונים
+            <button type="button" onclick="sendWaterToAppleHealth()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold py-2.5 px-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+              <span>💧</span>
+              <span id="dash-send-water-label">שלח מים ל-Health</span>
             </button>
-            <button type="button" onclick="pasteFromAppleHealthClipboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-2.5 px-2 rounded-2xl active:scale-95 transition">
-              📋 קלוט מהלוח
+            <button type="button" onclick="pullFromAppleHealth()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-2.5 px-3 rounded-2xl active:scale-95 transition flex items-center justify-center gap-1.5">
+              <span>📥</span>
+              <span>משוך מ-Health</span>
+            </button>
+            <button type="button" onclick="pasteFromAppleHealthClipboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3 rounded-2xl active:scale-95 transition flex items-center justify-center gap-1.5">
+              <span>📋</span>
+              <span>קלוט מהלוח</span>
             </button>
           </div>
         </div>
@@ -733,7 +740,7 @@
               <div class="w-10 h-10 rounded-2xl bg-rose-50 text-[#FF2D55] flex items-center justify-center text-xl">❤️</div>
               <div>
                 <h3 class="font-extrabold text-slate-900 text-sm">חיבור ל-Apple Health</h3>
-                <p class="text-[11px] text-slate-400">באמצעות Apple Shortcuts (חינם, ללא Mac)</p>
+                <p class="text-[11px] text-slate-400">המסלול הקל — קיצורי דרך פשוטים ללא If</p>
               </div>
             </div>
           </div>
@@ -751,7 +758,7 @@
           <!-- Metric Toggles -->
           <div class="space-y-3 pt-1">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-700">סנכרון שקילות משקל (Body Mass)</span>
+              <span class="text-xs font-medium text-slate-700">סנכרון שקילות משקל (Weight)</span>
               <label class="ios-switch">
                 <input id="health-sync-weight" type="checkbox" onchange="updateHealthSettings()" />
                 <span class="ios-slider-pink"></span>
@@ -759,7 +766,7 @@
             </div>
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-xs font-medium text-slate-700 block">סנכרון שתיית מים (Dietary Water)</span>
+                <span class="text-xs font-medium text-slate-700 block">סנכרון שתיית מים (Water)</span>
                 <span id="unsynced-water-note" class="text-[10px] text-sky-600 font-semibold"></span>
               </div>
               <label class="ios-switch">
@@ -769,7 +776,7 @@
             </div>
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-xs font-medium text-slate-700 block">נתוני שינה (Sleep Analysis)</span>
+                <span class="text-xs font-medium text-slate-700 block">נתוני שינה (Sleep)</span>
                 <span class="text-[10px] text-slate-400">משיכה מ-Apple Health</span>
               </div>
               <label class="ios-switch">
@@ -798,43 +805,39 @@
             </div>
           </div>
 
-          <!-- Shortcut Names Config -->
+          <!-- Shortcut Names Config (3 Simple Shortcuts) -->
           <div class="bg-slate-50 rounded-2xl p-3 space-y-2.5 border border-slate-100">
-            <p class="text-[11px] font-extrabold text-slate-700">שמות קיצורי הדרך באייפון (Apple Shortcuts):</p>
-            <div class="grid grid-cols-2 gap-2">
+            <p class="text-[11px] font-extrabold text-slate-700">שמות 3 קיצורי הדרך באייפון (Shortcuts):</p>
+            <div class="grid grid-cols-3 gap-1.5">
               <div>
-                <label for="shortcut-save-name" class="block text-[10px] text-slate-500 mb-1">שליחה ל-Health</label>
-                <input id="shortcut-save-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 text-left" />
+                <label for="shortcut-weight-name" class="block text-[10px] text-slate-500 mb-1">שליחת משקל</label>
+                <input id="shortcut-weight-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-slate-800 text-left" />
               </div>
               <div>
-                <label for="shortcut-pull-name" class="block text-[10px] text-slate-500 mb-1">משיכה מ-Health</label>
-                <input id="shortcut-pull-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 text-left" />
+                <label for="shortcut-water-name" class="block text-[10px] text-slate-500 mb-1">שליחת מים</label>
+                <input id="shortcut-water-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-slate-800 text-left" />
+              </div>
+              <div>
+                <label for="shortcut-pull-name" class="block text-[10px] text-slate-500 mb-1">משיכת נתונים</label>
+                <input id="shortcut-pull-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-slate-800 text-left" />
               </div>
             </div>
           </div>
 
           <!-- Action Buttons -->
-          <div class="space-y-2">
-            <button type="button" onclick="sendToAppleHealth()" class="w-full bg-[#FF2D55] hover:bg-rose-600 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition">
-              📤 שלח משקל ומים חדשים ל-Apple Health
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="sendWeightToAppleHealth()" class="bg-[#FF2D55] hover:bg-rose-600 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition">
+              ⚖️ שלח משקל ל-Health
             </button>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="pullFromAppleHealth()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-                📥 הפעל משיכה (Pull)
-              </button>
-              <button type="button" onclick="pasteFromAppleHealthClipboard()" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-                📋 קלוט נתונים מהלוח
-              </button>
-            </div>
-          </div>
-
-          <!-- App URL Copy Helper -->
-          <div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 text-[11px] text-slate-600">
-            <div class="flex items-center justify-between">
-              <strong class="text-slate-800">כתובת האפליקציה (לשליפת URL):</strong>
-              <button type="button" onclick="copyAppUrl()" class="text-indigo-600 font-bold hover:underline">העתק כתובת</button>
-            </div>
-            <p id="settings-app-url" dir="ltr" class="text-[10px] text-slate-500 font-mono truncate bg-white px-2.5 py-1.5 rounded-xl border border-slate-200"></p>
+            <button type="button" onclick="sendWaterToAppleHealth()" class="bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition">
+              💧 שלח מים ל-Health
+            </button>
+            <button type="button" onclick="pullFromAppleHealth()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
+              📥 הפעל משיכה (Pull)
+            </button>
+            <button type="button" onclick="pasteFromAppleHealthClipboard()" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
+              📋 קלוט נתונים מהלוח
+            </button>
           </div>
         </div>
 
@@ -931,9 +934,9 @@
           <button type="button" onclick="closeModal('paste-health-modal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-xs">✕</button>
         </div>
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          הדביקי כאן את הפלט שהועתק מקיצור הדרך <strong>MounjaroPull</strong> ולחצי על ייבוא:
+          לחצי בתוך התיבה למטה ⬅️ <strong>Paste (הדבק)</strong> ⬅️ ולחצי על ייבוא:
         </p>
-        <textarea id="paste-health-input" rows="3" dir="ltr" placeholder='{"weight":75.4,"sleep":7.5,"steps":8420,"kcal":390}' class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        <textarea id="paste-health-input" rows="3" dir="ltr" placeholder='MOUNJARO_SYNC:{"steps":"8420","kcal":"390","sleep":"7.5","weight":"75.4"}' class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
         <button type="button" onclick="submitManualHealthPaste()" class="w-full bg-[#FF2D55] hover:bg-rose-600 text-white font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
           ייבא נתונים לאפליקציה ❤️
         </button>
@@ -1065,7 +1068,7 @@
         link.href = pngUrl;
         document.head.appendChild(link);
       } catch (e) {
-        // Fallback silently if canvas unavailable
+        // Fallback silently
       }
     }
 
@@ -1233,11 +1236,11 @@
           healthSyncSleep: true,
           healthSyncActivity: true,
           shortcutMode: isIOSDevice() ? 'real' : 'demo',
-          saveShortcutName: 'MounjaroSave',
+          weightShortcutName: 'MounjaroWeight',
+          waterShortcutName: 'MounjaroWater',
           pullShortcutName: 'MounjaroPull',
           lastSyncedWaterDate: today,
-          lastSyncedWaterMl: 1000,
-          lastSyncedWeightKey: ''
+          lastSyncedWaterMl: 1000
         }
       };
     }
@@ -1258,11 +1261,12 @@
           if (!state.water) state.water = defaults.water;
           if (!state.settings) state.settings = defaults.settings;
 
-          // Migrate new Apple Shortcuts fields safely
+          // Migrate settings fields cleanly
           if (typeof state.settings.healthSyncSleep === 'undefined') state.settings.healthSyncSleep = true;
           if (typeof state.settings.healthSyncActivity === 'undefined') state.settings.healthSyncActivity = true;
           if (!state.settings.shortcutMode) state.settings.shortcutMode = isIOSDevice() ? 'real' : 'demo';
-          if (!state.settings.saveShortcutName) state.settings.saveShortcutName = 'MounjaroSave';
+          if (!state.settings.weightShortcutName) state.settings.weightShortcutName = 'MounjaroWeight';
+          if (!state.settings.waterShortcutName) state.settings.waterShortcutName = 'MounjaroWater';
           if (!state.settings.pullShortcutName) state.settings.pullShortcutName = 'MounjaroPull';
           if (typeof state.settings.lastSyncedWaterMl === 'undefined') state.settings.lastSyncedWaterMl = 0;
 
@@ -1291,7 +1295,7 @@
       }
     }
 
-    // ==================== REAL APPLE SHORTCUTS SYNC ====================
+    // ==================== SIMPLE APPLE SHORTCUTS SYNC ====================
     function getUnsyncedWaterMl() {
       const todayISO = getTodayISO();
       if (state.settings.lastSyncedWaterDate !== todayISO) {
@@ -1308,77 +1312,89 @@
       showBanner(
         mode === 'real' ? 'מצב Apple Shortcuts הופעל 📱' : 'מצב הדמיה הופעל 💻',
         mode === 'real'
-          ? 'כפתורי הסנכרון יפעילו ישירות את קיצורי הדרך באייפון מול Apple Health.'
+          ? 'כפתורי הסנכרון יפעילו ישירות את קיצורי הדרך הפשוטים באייפון מול Apple Health.'
           : 'כפתורי הסנכרון ידמו סנכרון לבדיקה נוחה במחשב.',
         mode === 'real' ? '📱' : '💻',
         'bg-rose-100 text-[#FF2D55]'
       );
     }
 
-    function sendToAppleHealth() {
-      const todayISO = getTodayISO();
-      const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
-      const latestWObj = sortedW.length > 0 ? sortedW[sortedW.length - 1] : null;
-      const latestWeightKey = latestWObj ? `${latestWObj.date}:${latestWObj.weight}` : '';
-
-      const unsyncedWater = state.settings.healthSyncWater ? getUnsyncedWaterMl() : 0;
-      const shouldSendWeight = Boolean(
-        state.settings.healthSyncWeight &&
-        latestWObj &&
-        latestWeightKey !== state.settings.lastSyncedWeightKey
-      );
-
-      // If user hits send when weight was already sent, still allow re-sending latest weight if water is also 0?
-      // Better: avoid duplicate Apple Health entries unless there's new data!
-      const payload = { date: todayISO };
-      const summaryParts = [];
-
-      if (shouldSendWeight) {
-        payload.weight = latestWObj.weight;
-        summaryParts.push(`משקל (${latestWObj.weight} ק״ג)`);
-      }
-      if (unsyncedWater > 0) {
-        payload.water = unsyncedWater;
-        summaryParts.push(`מים (+${unsyncedWater} מ״ל)`);
-      }
-
-      if (summaryParts.length === 0) {
-        showBanner(
-          'אין נתונים חדשים לשליחה ✅',
-          'השקילה והמים של היום כבר סונכרנו ל-Apple Health (מונע כפילויות).',
-          '❤️',
-          'bg-emerald-100 text-emerald-700'
-        );
+    // 1. Send Weight directly as a plain number to MounjaroWeight
+    function sendWeightToAppleHealth() {
+      if (!state.settings.healthSyncWeight) {
+        showBanner('סנכרון משקל כבוי', 'הפעילי את מתג סנכרון המשקל בלשונית מים והגדרות.', '⚠️', 'bg-amber-100 text-amber-700');
         return;
       }
 
-      // Mark as synced before launching external shortcut
-      if (unsyncedWater > 0) {
-        state.settings.lastSyncedWaterDate = todayISO;
-        state.settings.lastSyncedWaterMl = state.water.current;
+      const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+      if (sortedW.length === 0) {
+        showBanner('אין שקילה לשליחה', 'הוסיפי קודם שקילה בלשונית משקל או ביומן.', '⚖️', 'bg-amber-100 text-amber-700');
+        return;
       }
-      if (shouldSendWeight) {
-        state.settings.lastSyncedWeightKey = latestWeightKey;
-      }
-      saveState();
-      renderAll();
+
+      const latestW = sortedW[sortedW.length - 1];
+      const weightText = String(latestW.weight);
 
       if (state.settings.shortcutMode === 'demo') {
         showBanner(
-          'הדמיית שליחה ל-Apple Health ❤️',
-          `נשלחו: ${summaryParts.join(' + ')}. באייפון יופעל קיצור הדרך ${state.settings.saveShortcutName}.`,
-          '📤',
+          'הדמיית שליחת משקל ❤️',
+          `המשקל ${weightText} ק״ג נשלח לקיצור הדרך ${state.settings.weightShortcutName}.`,
+          '⚖️',
           'bg-rose-100 text-[#FF2D55]'
         );
         return;
       }
 
-      const shortcutName = (state.settings.saveShortcutName || 'MounjaroSave').trim();
-      const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(JSON.stringify(payload))}`;
-      showBanner('פותח את Apple Shortcuts...', `שולח ${summaryParts.join(' + ')} ל-Apple Health.`, '📤', 'bg-rose-100 text-[#FF2D55]');
+      const shortcutName = (state.settings.weightShortcutName || 'MounjaroWeight').trim();
+      const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(weightText)}`;
+      showBanner('פותח את Shortcuts...', `שולח ${weightText} ק״ג ל-Apple Health.`, '⚖️', 'bg-rose-100 text-[#FF2D55]');
       window.location.href = shortcutUrl;
     }
 
+    // 2. Send unsynced Water directly as a plain number (mL) to MounjaroWater
+    function sendWaterToAppleHealth() {
+      if (!state.settings.healthSyncWater) {
+        showBanner('סנכרון מים כבוי', 'הפעילי את מתג סנכרון המים בלשונית מים והגדרות.', '⚠️', 'bg-amber-100 text-amber-700');
+        return;
+      }
+
+      const todayISO = getTodayISO();
+      const unsyncedMl = getUnsyncedWaterMl();
+
+      if (unsyncedMl <= 0) {
+        showBanner(
+          'כל המים כבר נשלחו היום ✅',
+          'הוסיפי כוס מים חדשה ואז לחצי שוב (כך נמנע רישום כפול ב-Apple Health).',
+          '💧',
+          'bg-emerald-100 text-emerald-700'
+        );
+        return;
+      }
+
+      state.settings.lastSyncedWaterDate = todayISO;
+      state.settings.lastSyncedWaterMl = state.water.current;
+      saveState();
+      renderAll();
+
+      const waterText = String(unsyncedMl);
+
+      if (state.settings.shortcutMode === 'demo') {
+        showBanner(
+          'הדמיית שליחת מים 💧',
+          `נשלחו +${waterText} מ״ל לקיצור הדרך ${state.settings.waterShortcutName}.`,
+          '💧',
+          'bg-sky-100 text-sky-700'
+        );
+        return;
+      }
+
+      const shortcutName = (state.settings.waterShortcutName || 'MounjaroWater').trim();
+      const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(waterText)}`;
+      showBanner('פותח את Shortcuts...', `שולח +${waterText} מ״ל ל-Apple Health.`, '💧', 'bg-sky-100 text-sky-700');
+      window.location.href = shortcutUrl;
+    }
+
+    // 3. Pull Sleep, Steps, Active Calories & Weight via MounjaroPull
     function pullFromAppleHealth() {
       const todayISO = getTodayISO();
 
@@ -1398,7 +1414,7 @@
       const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
       showBanner(
         'מפעיל משיכה מ-Apple Health...',
-        `מריץ את ${shortcutName}. בסיום, חזרי לכאן ולחצי על "קלוט מהלוח" (או שהעמוד ייפתח אוטומטית).`,
+        `מריץ את ${shortcutName}. כשתקפוץ ההתראה שהועתק, חזרי לכאן ולחצי "קלוט מהלוח".`,
         '📥',
         'bg-rose-100 text-[#FF2D55]'
       );
@@ -1415,7 +1431,7 @@
           }
         }
       } catch (e) {
-        // iOS Safari may require manual paste via textarea modal
+        // iOS Safari often requires manual paste in textarea
       }
       document.getElementById('paste-health-input').value = '';
       openModal('paste-health-modal');
@@ -1424,7 +1440,7 @@
     function submitManualHealthPaste() {
       const raw = document.getElementById('paste-health-input').value.trim();
       if (!raw) {
-        showBanner('שדה ריק', 'הדביקי את הטקסט שהועתק מקיצור הדרך.', '⚠️', 'bg-amber-100 text-amber-700');
+        showBanner('שדה ריק', 'הדביקי את הטקסט שהועתק מקיצור הדרך MounjaroPull.', '⚠️', 'bg-amber-100 text-amber-700');
         return;
       }
       const ok = importHealthPayloadFromRawText(raw);
@@ -1433,16 +1449,50 @@
       }
     }
 
+    function extractCleanNumber(rawVal, allowDecimal = true) {
+      if (rawVal === undefined || rawVal === null || rawVal === '') return NaN;
+      const str = String(rawVal).trim();
+      const match = str.match(/[\d.,]+/);
+      if (!match) return NaN;
+      let numStr = match[0];
+
+      if (!allowDecimal) {
+        // Remove thousands separators like "8,420"
+        numStr = numStr.replace(/,/g, '');
+        return Math.round(parseFloat(numStr));
+      }
+
+      // Handle comma decimal vs thousands separator
+      if (numStr.includes(',') && !numStr.includes('.')) {
+        const afterComma = numStr.split(',')[1];
+        if (afterComma && afterComma.length <= 2) {
+          numStr = numStr.replace(',', '.');
+        } else {
+          numStr = numStr.replace(/,/g, '');
+        }
+      } else {
+        numStr = numStr.replace(/,/g, '');
+      }
+      return parseFloat(numStr);
+    }
+
     function importHealthPayloadFromRawText(rawText) {
-      let cleaned = String(rawText || '').trim();
+      // Forgiving normalization: fix iPhone curly quotes and accidental newlines
+      let cleaned = String(rawText || '')
+        .trim()
+        .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+        .replace(/[\r\n]+/g, ' ');
+
       if (cleaned.startsWith('MOUNJARO_SYNC:')) {
         cleaned = cleaned.replace(/^MOUNJARO_SYNC:/, '').trim();
       }
 
-      // Support either JSON object or URL query string (e.g., ?sync=1&sleep=7.5&steps=8000)
       try {
-        if (cleaned.startsWith('{')) {
-          const parsed = JSON.parse(cleaned);
+        const startBrace = cleaned.indexOf('{');
+        const endBrace = cleaned.lastIndexOf('}');
+        if (startBrace >= 0 && endBrace > startBrace) {
+          const jsonSlice = cleaned.slice(startBrace, endBrace + 1);
+          const parsed = JSON.parse(jsonSlice);
           return importHealthPayload(parsed);
         }
         if (cleaned.includes('=')) {
@@ -1456,10 +1506,10 @@
           return importHealthPayload(obj);
         }
       } catch (e) {
-        // Fall through to error banner
+        // Fall through to helpful error message
       }
 
-      showBanner('פורמט לא מזוהה', 'לא נמצאו נתוני Apple Health תקינים בלוח. ודאי שהפעלת את קיצור הדרך MounjaroPull.', '⚠️', 'bg-amber-100 text-amber-700');
+      showBanner('פורמט לא מזוהה', 'לא נמצאו נתוני Apple Health תקינים בלוח. הפעילי קודם את MounjaroPull ונסי שוב.', '⚠️', 'bg-amber-100 text-amber-700');
       return false;
     }
 
@@ -1470,21 +1520,24 @@
 
       // 1) Weight
       if (state.settings.healthSyncWeight && data.weight !== undefined && data.weight !== '' && data.weight !== null) {
-        const wVal = parseFloat(String(data.weight).replace(',', '.'));
+        const wVal = extractCleanNumber(data.weight, true);
         if (!isNaN(wVal) && wVal >= 30 && wVal <= 250) {
           const rounded = Number(wVal.toFixed(1));
           state.weights = state.weights.filter(w => w.date !== targetDate);
           state.weights.push({ id: Date.now(), date: targetDate, weight: rounded });
-          state.settings.lastSyncedWeightKey = `${targetDate}:${rounded}`;
           importedParts.push(`משקל (${rounded} ק״ג)`);
         }
       }
 
-      // 2) Sleep (supports hours like 7.5 OR minutes like 450)
+      // 2) Sleep (auto-detects hours, minutes, or seconds!)
       if (state.settings.healthSyncSleep && data.sleep !== undefined && data.sleep !== '' && data.sleep !== null) {
-        let sVal = parseFloat(String(data.sleep).replace(',', '.'));
+        let sVal = extractCleanNumber(data.sleep, true);
         if (!isNaN(sVal) && sVal > 0) {
-          if (sVal > 24) sVal = sVal / 60; // Auto-convert minutes to hours
+          if (sVal > 1440) {
+            sVal = sVal / 3600; // Seconds to hours (iOS Duration often outputs seconds)
+          } else if (sVal > 24) {
+            sVal = sVal / 60; // Minutes to hours
+          }
           if (sVal >= 0.5 && sVal <= 20) {
             const hrs = Number(sVal.toFixed(1));
             if (!state.sleepLogs) state.sleepLogs = {};
@@ -1500,11 +1553,11 @@
 
       // 3) Activity (Steps, Active Calories, optional Workout)
       if (state.settings.healthSyncActivity) {
-        const rawSteps = data.steps !== undefined && data.steps !== '' ? parseInt(String(data.steps).replace(/[^\d]/g, ''), 10) : NaN;
-        const rawKcalVal = data.kcal !== undefined && data.kcal !== '' ? data.kcal : data.activeCalories;
-        const rawKcal = rawKcalVal !== undefined && rawKcalVal !== '' ? Math.round(parseFloat(String(rawKcalVal).replace(',', '.'))) : NaN;
+        const rawSteps = extractCleanNumber(data.steps, false);
+        const rawKcalVal = (data.kcal !== undefined && data.kcal !== '') ? data.kcal : data.activeCalories;
+        const rawKcal = extractCleanNumber(rawKcalVal, false);
         const wType = data.workout ? String(data.workout).trim() : '';
-        const wMin = data.wmin ? parseInt(String(data.wmin), 10) : NaN;
+        const wMin = extractCleanNumber(data.wmin, false);
 
         if ((!isNaN(rawSteps) && rawSteps >= 0) || (!isNaN(rawKcal) && rawKcal >= 0) || (wType && !isNaN(wMin) && wMin > 0)) {
           if (!state.activityLogs) state.activityLogs = {};
@@ -1532,7 +1585,7 @@
       }
 
       if (importedParts.length === 0) {
-        showBanner('לא יובאו נתונים', 'לא נמצאו ערכים תואמים (משקל, שינה או צעדים) בנתונים שנקלטו.', '⚠️', 'bg-amber-100 text-amber-700');
+        showBanner('לא יובאו נתונים', 'לא נמצאו ערכים חדשים של משקל, שינה או צעדים בנתונים שנקלטו.', '⚠️', 'bg-amber-100 text-amber-700');
         return false;
       }
 
@@ -1561,18 +1614,12 @@
 
         importHealthPayload(payload);
 
-        // Clean URL query params without reloading
         if (window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
       } catch (e) {
         console.warn('URL sync check skipped:', e);
       }
-    }
-
-    function copyAppUrl() {
-      const urlStr = window.location.origin + window.location.pathname;
-      copyTextToClipboard(urlStr, 'כתובת האפליקציה הועתקה 🔗', 'אפשר להדביק אותה בקיצור הדרך MounjaroPull.');
     }
 
     function copyTextToClipboard(text, title, body) {
@@ -1826,15 +1873,14 @@
         ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700'
         : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
 
-      const syncedItems = [];
-      if (state.settings.healthSyncWeight) syncedItems.push('משקל');
-      if (state.settings.healthSyncWater) syncedItems.push('שתייה');
-      if (state.settings.healthSyncSleep) syncedItems.push('שינה');
-      if (state.settings.healthSyncActivity) syncedItems.push('פעילות');
       const unsyncedMl = getUnsyncedWaterMl();
-      document.getElementById('dash-health-sync-text').textContent = syncedItems.length > 0
-        ? (unsyncedMl > 0 ? `${unsyncedMl} מ״ל מים ממתינים לשליחה ל-Health` : `${syncedItems.join(', ')} מוגדרים לסנכרון`)
-        : 'הסנכרון מושהה בהגדרות';
+      document.getElementById('dash-send-water-label').textContent = unsyncedMl > 0
+        ? `שלח מים (+${unsyncedMl})`
+        : 'שלח מים ל-Health';
+
+      document.getElementById('dash-health-sync-text').textContent = unsyncedMl > 0
+        ? `${unsyncedMl} מ״ל מים ממתינים לשליחה ל-Health`
+        : 'משקל, מים, שינה ופעילות מוכנים לסנכרון';
 
       renderDashboardSleepCard();
       renderDashboardActivityCard();
@@ -2796,15 +2842,14 @@
       document.getElementById('health-sync-activity').checked = Boolean(state.settings.healthSyncActivity);
       document.getElementById('step-goal-input').value = state.stepGoal || 8000;
 
-      document.getElementById('shortcut-save-name').value = state.settings.saveShortcutName || 'MounjaroSave';
+      document.getElementById('shortcut-weight-name').value = state.settings.weightShortcutName || 'MounjaroWeight';
+      document.getElementById('shortcut-water-name').value = state.settings.waterShortcutName || 'MounjaroWater';
       document.getElementById('shortcut-pull-name').value = state.settings.pullShortcutName || 'MounjaroPull';
 
       const unsyncedMl = getUnsyncedWaterMl();
       document.getElementById('unsynced-water-note').textContent = unsyncedMl > 0
         ? `ממתינים לשליחה: ${unsyncedMl} מ״ל`
         : 'הכול מסונכרן להיום';
-
-      document.getElementById('settings-app-url').textContent = window.location.origin + window.location.pathname;
     }
 
     function addWater(amount) {
@@ -2884,9 +2929,11 @@
       state.settings.healthSyncWater = document.getElementById('health-sync-water').checked;
       state.settings.healthSyncSleep = document.getElementById('health-sync-sleep').checked;
       state.settings.healthSyncActivity = document.getElementById('health-sync-activity').checked;
-      const saveName = document.getElementById('shortcut-save-name').value.trim();
+      const weightName = document.getElementById('shortcut-weight-name').value.trim();
+      const waterName = document.getElementById('shortcut-water-name').value.trim();
       const pullName = document.getElementById('shortcut-pull-name').value.trim();
-      if (saveName) state.settings.saveShortcutName = saveName;
+      if (weightName) state.settings.weightShortcutName = weightName;
+      if (waterName) state.settings.waterShortcutName = waterName;
       if (pullName) state.settings.pullShortcutName = pullName;
       saveState();
       renderDashboard();
@@ -2926,7 +2973,6 @@
       state.water.history = [];
       state.settings.lastSyncedWaterDate = todayISO;
       state.settings.lastSyncedWaterMl = 0;
-      state.settings.lastSyncedWeightKey = '';
       saveState();
       closeModal('reset-modal');
       renderAll();
