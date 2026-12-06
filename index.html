@@ -59,7 +59,8 @@
       height: 0;
     }
     .ios-slider,
-    .ios-slider-pink {
+    .ios-slider-pink,
+    .ios-slider-emerald {
       position: absolute;
       cursor: pointer;
       inset: 0;
@@ -68,7 +69,8 @@
       border-radius: 9999px;
     }
     .ios-slider::before,
-    .ios-slider-pink::before {
+    .ios-slider-pink::before,
+    .ios-slider-emerald::before {
       position: absolute;
       content: "";
       height: 20px;
@@ -86,8 +88,12 @@
     .ios-switch input:checked + .ios-slider-pink {
       background-color: #FF2D55;
     }
+    .ios-switch input:checked + .ios-slider-emerald {
+      background-color: #10B981;
+    }
     .ios-switch input:checked + .ios-slider::before,
-    .ios-switch input:checked + .ios-slider-pink::before {
+    .ios-switch input:checked + .ios-slider-pink::before,
+    .ios-switch input:checked + .ios-slider-emerald::before {
       transform: translateX(-20px);
     }
 
@@ -166,6 +172,28 @@
 
       <!-- ==================== TAB 1: DASHBOARD ==================== -->
       <section id="tab-dashboard" class="tab-pane active space-y-4">
+
+        <!-- Weekly Weigh-In In-App Reminder Card (Shown on Weigh-In Day from configured time until logged) -->
+        <div id="dash-weight-reminder-card" class="hidden bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-4 text-white shadow-lg shadow-emerald-200/70 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl shrink-0">⚖️</div>
+              <div>
+                <h3 class="font-extrabold text-sm leading-tight">בוקר טוב! זמן לשקילה השבועית</h3>
+                <p id="dash-weight-rem-sub" class="text-[11px] text-emerald-50 mt-0.5">הישקלי ב-Zepp Life ומשכי את המשקל או הזיני כאן</p>
+              </div>
+            </div>
+            <button type="button" onclick="dismissWeightReminderToday()" class="text-white/80 hover:text-white text-xs font-bold p-1" aria-label="סגור להיום">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="pullFromAppleHealth()" class="bg-white text-emerald-700 hover:bg-emerald-50 font-extrabold text-xs py-2 rounded-2xl shadow-sm active:scale-95 transition">
+              📥 משוך מ-Health
+            </button>
+            <button type="button" onclick="goToQuickWeighIn()" class="bg-emerald-700/50 hover:bg-emerald-700/70 text-white border border-white/25 font-extrabold text-xs py-2 rounded-2xl active:scale-95 transition">
+              ✍️ הזן שקילה
+            </button>
+          </div>
+        </div>
 
         <!-- Next Injection Countdown Card -->
         <div class="bg-gradient-to-br from-[#4F46E5] via-[#6366F1] to-purple-600 rounded-3xl p-5 text-white shadow-lg shadow-indigo-200/80 relative overflow-hidden">
@@ -495,11 +523,14 @@
           </button>
         </div>
 
-        <!-- Weekly Reminder Settings -->
+        <!-- Weekly Reminder Settings + Google Calendar -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
           <div class="flex items-center gap-2">
             <span class="text-lg">⏰</span>
-            <h3 class="font-bold text-slate-900 text-sm">תזכורת שבועית להזרקה</h3>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">תזכורת שבועית להזרקה</h3>
+              <p class="text-[11px] text-slate-400">כולל הוספה ישירה ליומן הפרטי ב-Google Calendar</p>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -519,6 +550,10 @@
               <input id="inj-reminder-time" type="time" onchange="updateInjectionReminder()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
+          <button type="button" onclick="addInjectionReminderToGoogleCalendar()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span>📅</span>
+            <span>הוסף תזכורת שבועית ל-Google Calendar</span>
+          </button>
         </div>
 
         <!-- Injection History List -->
@@ -558,6 +593,55 @@
               <button type="button" onclick="saveGoalWeight()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl active:scale-95 transition">עדכן יעד</button>
             </div>
           </div>
+        </div>
+
+        <!-- Weekly Weigh-In Reminder Settings + Google Calendar -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🔔</span>
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">תזכורת שבועית לשקילה</h3>
+                <p class="text-[11px] text-slate-400">תזכורת באפליקציה + סנכרון ישיר ל-Google Calendar</p>
+              </div>
+            </div>
+            <label class="ios-switch">
+              <input id="weight-rem-enabled" type="checkbox" onchange="updateWeightReminderSettings()" />
+              <span class="ios-slider-emerald"></span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="weight-rem-day" class="block text-[11px] font-semibold text-slate-500 mb-1">יום שקילה קבוע</label>
+              <select id="weight-rem-day" onchange="updateWeightReminderSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="0">יום ראשון</option>
+                <option value="1">יום שני</option>
+                <option value="2">יום שלישי</option>
+                <option value="3">יום רביעי</option>
+                <option value="4">יום חמישי</option>
+                <option value="5">יום שישי</option>
+                <option value="6">יום שבת</option>
+              </select>
+            </div>
+            <div>
+              <label for="weight-rem-time" class="block text-[11px] font-semibold text-slate-500 mb-1">שעת תזכורת</label>
+              <input id="weight-rem-time" type="time" onchange="updateWeightReminderSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button type="button" onclick="addWeightReminderToGoogleCalendar()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs py-2.5 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+              <span>📅</span>
+              <span>הוסף ל-Google Calendar (חוזר כל שבוע)</span>
+            </button>
+            <button type="button" onclick="simulateWeightReminder()" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs py-2 rounded-2xl active:scale-95 transition">
+              📱 הדגמת התראת שקילה באפליקציה
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed">
+            הכפתור הכחול פותח ישירות את <strong>Google Calendar</strong> הפרטי שלך (בלי לגעת ביומן העבודה של Apple) עם אירוע חוזר לכל שבוע — רק ללחוץ <strong>שמור</strong>.
+          </p>
         </div>
 
         <!-- Add New Weigh-In Form -->
@@ -900,6 +984,8 @@
       'יום חמישי', 'יום שישי', 'יום שבת'
     ];
 
+    const RRULE_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+
     let state = null;
     let activeTab = 'dashboard';
     let selectedJournalDate = '';
@@ -1012,6 +1098,57 @@
       return 'bg-rose-50 text-rose-700';
     }
 
+    // ==================== GOOGLE CALENDAR DEEP LINK HELPER ====================
+    function buildGoogleCalendarWeeklyUrl({ title, details, dayOfWeek, timeStr, durationMinutes = 15 }) {
+      const now = new Date();
+      const [hh, mm] = (timeStr || '06:00').split(':').map(n => parseInt(n, 10) || 0);
+      const targetDay = Number(dayOfWeek);
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+
+      let diff = (targetDay - start.getDay() + 7) % 7;
+      if (diff === 0 && start.getTime() <= now.getTime()) {
+        diff = 7;
+      }
+      start.setDate(start.getDate() + diff);
+
+      const end = new Date(start.getTime() + durationMinutes * 60 * 1000);
+
+      const fmtGCal = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const h = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${y}${m}${day}T${h}${min}00`;
+      };
+
+      let tz = 'Asia/Jerusalem';
+      try {
+        tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jerusalem';
+      } catch (e) {
+        // Default to Israel timezone
+      }
+
+      const rruleDay = RRULE_DAYS[targetDay] || 'TU';
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: title,
+        dates: `${fmtGCal(start)}/${fmtGCal(end)}`,
+        recur: `RRULE:FREQ=WEEKLY;BYDAY=${rruleDay}`,
+        details: details,
+        ctz: tz
+      });
+
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function openExternalCalendarUrl(url) {
+      const popup = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!popup) {
+        window.location.href = url;
+      }
+    }
+
     // ==================== DEFAULT SAMPLE DATA ====================
     function createDefaultState() {
       const today = getTodayISO();
@@ -1105,6 +1242,10 @@
         settings: {
           injReminderDay: lastInjDateObj.getDay(),
           injReminderTime: '20:30',
+          weightRemEnabled: true,
+          weightRemDay: 2, // Tuesday (יום שלישי)
+          weightRemTime: '06:00',
+          weightRemDismissedDate: '',
           waterRemEnabled: true,
           waterRemStart: '08:00',
           waterRemEnd: '21:00',
@@ -1144,6 +1285,11 @@
           };
 
           // Ensure required setting defaults
+          if (typeof state.settings.weightRemEnabled === 'undefined') state.settings.weightRemEnabled = true;
+          if (typeof state.settings.weightRemDay === 'undefined') state.settings.weightRemDay = 2;
+          if (!state.settings.weightRemTime) state.settings.weightRemTime = '06:00';
+          if (typeof state.settings.weightRemDismissedDate === 'undefined') state.settings.weightRemDismissedDate = '';
+
           if (typeof state.settings.healthSyncWeight === 'undefined') state.settings.healthSyncWeight = true;
           if (typeof state.settings.healthSyncSleep === 'undefined') state.settings.healthSyncSleep = true;
           if (typeof state.settings.healthSyncActivity === 'undefined') state.settings.healthSyncActivity = true;
@@ -1181,7 +1327,7 @@
       banner.classList.add('visible-banner');
 
       if (bannerTimer) clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(hideBanner, 4500);
+      bannerTimer = setTimeout(hideBanner, 4800);
     }
 
     function hideBanner() {
@@ -1228,6 +1374,90 @@
       journalViewYear = d.getFullYear();
       journalViewMonth = d.getMonth();
       switchTab('journal');
+    }
+
+    function goToQuickWeighIn() {
+      switchTab('weight');
+      setTimeout(() => {
+        const inp = document.getElementById('new-weight-value');
+        if (inp) {
+          inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inp.focus();
+        }
+      }, 200);
+    }
+
+    // ==================== WEIGH-IN REMINDER LOGIC ====================
+    function isWeightReminderDueNow() {
+      if (!state.settings.weightRemEnabled) return false;
+      const today = getTodayISO();
+      if (state.settings.weightRemDismissedDate === today) return false;
+
+      // Hide automatically if a weigh-in is already logged today
+      const hasWeighedToday = state.weights.some(w => w.date === today);
+      if (hasWeighedToday) return false;
+
+      const now = new Date();
+      const targetDay = Number(state.settings.weightRemDay ?? 2);
+      if (now.getDay() !== targetDay) return false;
+
+      const [rh, rm] = (state.settings.weightRemTime || '06:00').split(':').map(n => parseInt(n, 10) || 0);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const targetMins = rh * 60 + rm;
+      return nowMins >= targetMins;
+    }
+
+    function dismissWeightReminderToday() {
+      state.settings.weightRemDismissedDate = getTodayISO();
+      saveState();
+      renderDashboard();
+    }
+
+    function updateWeightReminderSettings() {
+      state.settings.weightRemEnabled = document.getElementById('weight-rem-enabled').checked;
+      state.settings.weightRemDay = Number(document.getElementById('weight-rem-day').value);
+      state.settings.weightRemTime = document.getElementById('weight-rem-time').value || '06:00';
+      state.settings.weightRemDismissedDate = '';
+      saveState();
+      renderDashboard();
+      showBanner(
+        'תזכורת השקילה עודכנה',
+        state.settings.weightRemEnabled
+          ? `${HEBREW_DAYS[state.settings.weightRemDay]} בשעה ${state.settings.weightRemTime}`
+          : 'תזכורת השקילה כבויה כרגע',
+        '⚖️',
+        'bg-emerald-100 text-emerald-700'
+      );
+    }
+
+    function addWeightReminderToGoogleCalendar() {
+      const day = Number(state.settings.weightRemDay ?? 2);
+      const time = state.settings.weightRemTime || '06:00';
+      const url = buildGoogleCalendarWeeklyUrl({
+        title: '⚖️ שקילה שבועית — מונג׳רו',
+        details: 'בוקר טוב! זמן לשקילה השבועית (במשקל השיאומי / Zepp Life) ולבדיקה שהמשקל התעדכן ב-Apple Health ובאפליקציית המעקב.',
+        dayOfWeek: day,
+        timeStr: time,
+        durationMinutes: 15
+      });
+      showBanner(
+        'פותח את Google Calendar 📅',
+        `מוגדר לכל ${HEBREW_DAYS[day]} ב-${time} — רק ללחוץ "שמור" ביומן!`,
+        '📅',
+        'bg-blue-100 text-blue-700'
+      );
+      openExternalCalendarUrl(url);
+    }
+
+    function simulateWeightReminder() {
+      const day = Number(state.settings.weightRemDay ?? 2);
+      const time = state.settings.weightRemTime || '06:00';
+      showBanner(
+        'בוקר טוב! זמן לשקילה השבועית ⚖️',
+        `תזכורת ${HEBREW_DAYS[day]} (${time}) — הישקלי ב-Zepp Life ובדקי שהמשקל נקלט ב-Apple Health.`,
+        '⚖️',
+        'bg-emerald-100 text-emerald-700'
+      );
     }
 
     // ==================== INJECTION LOGIC ====================
@@ -1383,6 +1613,25 @@
       saveState();
       renderDashboard();
       showBanner('התזכורת עודכנה', `יום קבוע: ${HEBREW_DAYS[state.settings.injReminderDay]} בשעה ${state.settings.injReminderTime}`, '⏰', 'bg-indigo-100 text-indigo-700');
+    }
+
+    function addInjectionReminderToGoogleCalendar() {
+      const day = Number(state.settings.injReminderDay ?? 0);
+      const time = state.settings.injReminderTime || '20:30';
+      const url = buildGoogleCalendarWeeklyUrl({
+        title: '💉 זריקת מונג׳רו שבועית',
+        details: 'זמן לזריקת המונג׳רו השבועית שלך. בדקי באפליקציה את הצד המומלץ ברוטציה (בטן ימין / בטן שמאל).',
+        dayOfWeek: day,
+        timeStr: time,
+        durationMinutes: 15
+      });
+      showBanner(
+        'פותח את Google Calendar 📅',
+        `מוגדר לכל ${HEBREW_DAYS[day]} ב-${time} — רק ללחוץ "שמור" ביומן!`,
+        '📅',
+        'bg-indigo-100 text-indigo-700'
+      );
+      openExternalCalendarUrl(url);
     }
 
     // ==================== WEIGHT LOGIC ====================
@@ -1545,7 +1794,7 @@
       showBanner('הנתונים נמשכו מ-Apple Health (הדמיה)', updated.length ? `עודכן: ${updated.join(' • ')}` : 'הפעילי לפחות מדד אחד בהגדרות.', '❤️', 'bg-rose-100 text-[#FF2D55]');
     }
 
-    // 3. Read clipboard or open manual paste modal
+    // Read clipboard or open manual paste modal
     async function pasteFromAppleHealthClipboard() {
       if (state.settings.shortcutMode === 'demo') {
         simulateAppleHealthPull();
@@ -1886,6 +2135,18 @@
       const today = getTodayISO();
       document.getElementById('header-date-str').textContent = formatHebrewFullDate(today);
 
+      // 0. Weekly Weigh-In In-App Reminder Card
+      const remCard = document.getElementById('dash-weight-reminder-card');
+      if (isWeightReminderDueNow()) {
+        const dayLabel = HEBREW_DAYS[Number(state.settings.weightRemDay ?? 2)];
+        const timeLabel = state.settings.weightRemTime || '06:00';
+        document.getElementById('dash-weight-rem-sub').textContent =
+          `תזכורת ${dayLabel} (${timeLabel}) — הישקלי ב-Zepp Life ומשכי או הזיני כאן`;
+        remCard.classList.remove('hidden');
+      } else {
+        remCard.classList.add('hidden');
+      }
+
       // 1. Next Injection Countdown
       const nextInj = getNextInjectionInfo();
       const recSite = getRecommendedSite();
@@ -2006,14 +2267,10 @@
       const stepPct = Math.min(100, Math.round((steps / stepGoal) * 100));
 
       let weeklyWorkoutsCount = 0;
-      let hasStrengthRecently = false;
       last7Dates.forEach(d => {
         const log = state.activityLogs[d];
         if (log && Array.isArray(log.workouts)) {
           weeklyWorkoutsCount += log.workouts.length;
-          if (log.workouts.some(w => w.type === 'אימון כוח')) {
-            hasStrengthRecently = true;
-          }
         }
       });
 
@@ -2039,8 +2296,6 @@
         actInsightBox.classList.remove('hidden');
         document.getElementById('dash-activity-insight-text').textContent =
           `אלופה! עברת את יעד הצעדים היומי (${stepGoal.toLocaleString('he-IL')} צעדים).`;
-      } else if (hasStrengthRecently) {
-        actInsightBox.classList.add('hidden');
       } else {
         actInsightBox.classList.add('hidden');
       }
@@ -2352,6 +2607,11 @@
         document.getElementById('new-weight-date').value = getTodayISO();
       }
 
+      // Weekly Weigh-in Reminder Controls
+      document.getElementById('weight-rem-enabled').checked = Boolean(state.settings.weightRemEnabled);
+      document.getElementById('weight-rem-day').value = String(state.settings.weightRemDay ?? 2);
+      document.getElementById('weight-rem-time').value = state.settings.weightRemTime || '06:00';
+
       // Delta Pill
       const deltaPill = document.getElementById('weight-chart-delta-pill');
       if (sortedW.length >= 2) {
@@ -2541,6 +2801,13 @@
       journalViewYear = d.getFullYear();
       journalViewMonth = d.getMonth();
       renderAll();
+
+      // Pop up floating reminder banner on launch if weigh-in is due today
+      if (isWeightReminderDueNow()) {
+        setTimeout(() => {
+          simulateWeightReminder();
+        }, 500);
+      }
     });
   </script>
 </body>
