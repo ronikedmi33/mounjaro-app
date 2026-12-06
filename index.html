@@ -124,11 +124,6 @@
       opacity: 1;
       pointer-events: auto;
     }
-
-    /* Water tank fill transition */
-    .water-fill {
-      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-slate-100">
@@ -346,39 +341,7 @@
           </div>
         </div>
 
-        <!-- Quick Water Widget -->
-        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-9 h-9 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-lg">💧</div>
-              <div>
-                <h2 class="font-bold text-slate-900 text-base">שתיית מים היום</h2>
-                <p class="text-[11px] text-slate-400">
-                  <span id="dash-water-current" class="font-bold text-sky-600">0</span> / <span id="dash-water-goal">2500</span> מ״ל
-                </p>
-              </div>
-            </div>
-            <span id="dash-water-pct" class="text-sm font-extrabold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-xl">0%</span>
-          </div>
-
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-3">
-            <div id="dash-water-bar" class="h-full bg-gradient-to-l from-sky-400 to-blue-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 mt-3.5">
-            <button type="button" onclick="addWater(250)" class="bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-              + כוס (250)
-            </button>
-            <button type="button" onclick="addWater(500)" class="bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs py-2.5 rounded-2xl shadow-sm active:scale-95 transition">
-              + בקבוק (500)
-            </button>
-            <button type="button" onclick="undoWater()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-              בטל אחרון ↩
-            </button>
-          </div>
-        </div>
-
-        <!-- Apple Health Shortcuts Quick Sync Card (Simple 4-Button Grid) -->
+        <!-- Apple Health Shortcuts Quick Sync Card (Pull Only) -->
         <div class="bg-white rounded-3xl p-4 shadow-sm border border-rose-100 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -397,19 +360,11 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="sendWeightToAppleHealth()" class="bg-[#FF2D55] hover:bg-rose-600 text-white text-xs font-bold py-2.5 px-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
-              <span>⚖️</span>
-              <span>שלח משקל ל-Health</span>
-            </button>
-            <button type="button" onclick="sendWaterToAppleHealth()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold py-2.5 px-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
-              <span>💧</span>
-              <span id="dash-send-water-label">שלח מים ל-Health</span>
-            </button>
             <button type="button" onclick="pullFromAppleHealth()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-2.5 px-3 rounded-2xl active:scale-95 transition flex items-center justify-center gap-1.5">
               <span>📥</span>
               <span>משוך מ-Health</span>
             </button>
-            <button type="button" onclick="pasteFromAppleHealthClipboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3 rounded-2xl active:scale-95 transition flex items-center justify-center gap-1.5">
+            <button type="button" onclick="pasteFromAppleHealthClipboard()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-2xl active:scale-95 transition flex items-center justify-center gap-1.5">
               <span>📋</span>
               <span>קלוט מהלוח</span>
             </button>
@@ -635,63 +590,17 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: WATER & SETTINGS ==================== -->
+      <!-- ==================== TAB 5: REMINDERS & SETTINGS ==================== -->
       <section id="tab-water" class="tab-pane space-y-4">
-
-        <!-- Visual Water Tracker Card -->
-        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="font-extrabold text-slate-900 text-base">מעקב שתיית מים</h2>
-              <p class="text-[11px] text-slate-400">שתייה מספקת מפחיתה תופעות לוואי ועייפות</p>
-            </div>
-            <span id="water-tab-pct" class="text-sm font-black text-sky-600 bg-sky-50 px-3 py-1 rounded-xl">0%</span>
-          </div>
-
-          <!-- Animated Tank -->
-          <div class="flex items-center justify-center gap-5 py-2">
-            <div class="relative w-28 h-36 rounded-3xl border-4 border-sky-200 bg-sky-50/50 overflow-hidden flex items-end justify-center shadow-inner">
-              <div id="water-tank-fill" class="water-fill w-full bg-gradient-to-t from-sky-500 to-cyan-300 opacity-90" style="height: 0%;"></div>
-              <div class="absolute inset-0 flex flex-col items-center justify-center z-10 drop-shadow-sm">
-                <span id="water-tab-current" class="text-xl font-black text-slate-900">0</span>
-                <span class="text-[11px] font-bold text-slate-700">מ״ל</span>
-              </div>
-            </div>
-
-            <div class="flex-1 space-y-2">
-              <button type="button" onclick="addWater(250)" class="w-full bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-                💧 + כוס (250 מ״ל)
-              </button>
-              <button type="button" onclick="addWater(350)" class="w-full bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-                🥤 + כוס גדולה (350 מ״ל)
-              </button>
-              <button type="button" onclick="addWater(500)" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs py-2.5 rounded-2xl shadow-sm active:scale-95 transition">
-                🍶 + בקבוק (500 מ״ל)
-              </button>
-              <button type="button" onclick="undoWater()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs py-2 rounded-2xl active:scale-95 transition">
-                ביטול הוספה אחרונה ↩
-              </button>
-            </div>
-          </div>
-
-          <!-- Daily Water Goal -->
-          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-            <span class="text-xs font-semibold text-slate-600">יעד שתייה יומי (מ״ל):</span>
-            <div class="flex items-center gap-2">
-              <input id="water-goal-input" type="number" step="100" min="1000" max="5000" class="w-24 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-              <button type="button" onclick="saveWaterGoal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl active:scale-95 transition">שמור</button>
-            </div>
-          </div>
-        </div>
 
         <!-- Smart Water Reminders -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="text-lg">🔔</span>
+              <span class="text-lg">💧</span>
               <div>
-                <h3 class="font-bold text-slate-900 text-sm">תזכורות שתיית מים חכמות</h3>
-                <p class="text-[11px] text-slate-400">התראות רק בשעות הפעילות שלך</p>
+                <h3 class="font-bold text-slate-900 text-sm">תזכורות לשתיית מים</h3>
+                <p class="text-[11px] text-slate-400">התראות רק בשעות הפעילות שלך — בלי צורך לדווח כוסות</p>
               </div>
             </div>
             <label class="ios-switch">
@@ -720,16 +629,8 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-xs text-slate-700 font-medium">עצור אוטומטית כשמגיעים ליעד היומי</span>
-            <label class="ios-switch">
-              <input id="water-rem-autostop" type="checkbox" onchange="updateWaterReminderSettings()" />
-              <span class="ios-slider"></span>
-            </label>
-          </div>
-
-          <button type="button" onclick="simulateWaterReminder()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-            📱 הדגמת התראת מים באייפון
+          <button type="button" onclick="simulateWaterReminder()" class="w-full bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
+            📱 הדגמת תזכורת מים באייפון
           </button>
         </div>
 
@@ -740,7 +641,7 @@
               <div class="w-10 h-10 rounded-2xl bg-rose-50 text-[#FF2D55] flex items-center justify-center text-xl">❤️</div>
               <div>
                 <h3 class="font-extrabold text-slate-900 text-sm">חיבור ל-Apple Health</h3>
-                <p class="text-[11px] text-slate-400">המסלול הקל — קיצורי דרך פשוטים ללא If</p>
+                <p class="text-[11px] text-slate-400">המסלול הקל — קיצור דרך אחד (MounjaroPull)</p>
               </div>
             </div>
           </div>
@@ -758,19 +659,12 @@
           <!-- Metric Toggles -->
           <div class="space-y-3 pt-1">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-700">סנכרון שקילות משקל (Weight)</span>
-              <label class="ios-switch">
-                <input id="health-sync-weight" type="checkbox" onchange="updateHealthSettings()" />
-                <span class="ios-slider-pink"></span>
-              </label>
-            </div>
-            <div class="flex items-center justify-between">
               <div>
-                <span class="text-xs font-medium text-slate-700 block">סנכרון שתיית מים (Water)</span>
-                <span id="unsynced-water-note" class="text-[10px] text-sky-600 font-semibold"></span>
+                <span class="text-xs font-medium text-slate-700 block">קליטת שקילות משקל (Weight)</span>
+                <span class="text-[10px] text-slate-400">משיכה מ-Apple Health (כולל Zepp Life)</span>
               </div>
               <label class="ios-switch">
-                <input id="health-sync-water" type="checkbox" onchange="updateHealthSettings()" />
+                <input id="health-sync-weight" type="checkbox" onchange="updateHealthSettings()" />
                 <span class="ios-slider-pink"></span>
               </label>
             </div>
@@ -805,33 +699,14 @@
             </div>
           </div>
 
-          <!-- Shortcut Names Config (3 Simple Shortcuts) -->
-          <div class="bg-slate-50 rounded-2xl p-3 space-y-2.5 border border-slate-100">
-            <p class="text-[11px] font-extrabold text-slate-700">שמות 3 קיצורי הדרך באייפון (Shortcuts):</p>
-            <div class="grid grid-cols-3 gap-1.5">
-              <div>
-                <label for="shortcut-weight-name" class="block text-[10px] text-slate-500 mb-1">שליחת משקל</label>
-                <input id="shortcut-weight-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-slate-800 text-left" />
-              </div>
-              <div>
-                <label for="shortcut-water-name" class="block text-[10px] text-slate-500 mb-1">שליחת מים</label>
-                <input id="shortcut-water-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-slate-800 text-left" />
-              </div>
-              <div>
-                <label for="shortcut-pull-name" class="block text-[10px] text-slate-500 mb-1">משיכת נתונים</label>
-                <input id="shortcut-pull-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-slate-800 text-left" />
-              </div>
-            </div>
+          <!-- Shortcut Name Config (Single Pull Shortcut) -->
+          <div class="bg-slate-50 rounded-2xl p-3 space-y-2 border border-slate-100">
+            <label for="shortcut-pull-name" class="block text-[11px] font-extrabold text-slate-700">שם קיצור הדרך למשיכת נתונים באייפון (Shortcuts):</label>
+            <input id="shortcut-pull-name" type="text" dir="ltr" onchange="updateHealthSettings()" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 text-left" />
           </div>
 
           <!-- Action Buttons -->
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="sendWeightToAppleHealth()" class="bg-[#FF2D55] hover:bg-rose-600 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition">
-              ⚖️ שלח משקל ל-Health
-            </button>
-            <button type="button" onclick="sendWaterToAppleHealth()" class="bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition">
-              💧 שלח מים ל-Health
-            </button>
             <button type="button" onclick="pullFromAppleHealth()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
               📥 הפעל משיכה (Pull)
             </button>
@@ -880,8 +755,8 @@
           <span class="text-[10px] font-bold mt-1">משקל</span>
         </button>
         <button type="button" data-tab="water" onclick="switchTab('water')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-600 transition active:scale-95">
-          <span class="text-lg leading-none">💧</span>
-          <span class="text-[10px] font-bold mt-1">מים והגדרות</span>
+          <span class="text-lg leading-none">⚙️</span>
+          <span class="text-[10px] font-bold mt-1">הגדרות</span>
         </button>
       </div>
     </nav>
@@ -1028,8 +903,8 @@
     let state = null;
     let activeTab = 'dashboard';
     let selectedJournalDate = '';
-    let journalViewYear = 2026;
-    let journalViewMonth = 11;
+    let journalViewYear = new Date().getFullYear();
+    let journalViewMonth = new Date().getMonth();
     let modalSelectedDose = '5';
     let modalSelectedSite = 'abdomen-right';
     let bannerTimer = null;
@@ -1130,6 +1005,13 @@
       return 'חלשה';
     }
 
+    function getSleepQualityBadgeClass(quality) {
+      if (quality === 'מצוינת') return 'bg-emerald-50 text-emerald-700';
+      if (quality === 'טובה') return 'bg-blue-50 text-blue-700';
+      if (quality === 'בינונית') return 'bg-amber-50 text-amber-700';
+      return 'bg-rose-50 text-rose-700';
+    }
+
     // ==================== DEFAULT SAMPLE DATA ====================
     function createDefaultState() {
       const today = getTodayISO();
@@ -1174,7 +1056,7 @@
         sleepLogs: {
           [d6]: { hours: 7.4, quality: 'טובה', source: 'Apple Health' },
           [d5]: { hours: 7.8, quality: 'מצוינת', source: 'Apple Health' },
-          [d4]: { hours: 6.9, quality: 'בינונית', source: 'Apple Health' },
+          [d4]: { hours: 6.9, quality: 'טובה', source: 'Apple Health' },
           [inj6]: { hours: 7.1, quality: 'טובה', source: 'Apple Health' },
           [d2]: { hours: 5.6, quality: 'חלשה', source: 'Apple Health' },
           [d1]: { hours: 7.3, quality: 'טובה', source: 'Apple Health' },
@@ -1220,12 +1102,6 @@
         },
         stepGoal: 8000,
         goalWeight: 68.0,
-        water: {
-          date: today,
-          current: 1500,
-          goal: 2500,
-          history: [500, 500, 250, 250]
-        },
         settings: {
           injReminderDay: lastInjDateObj.getDay(),
           injReminderTime: '20:30',
@@ -1233,60 +1109,54 @@
           waterRemStart: '08:00',
           waterRemEnd: '21:00',
           waterRemInterval: '120',
-          waterRemAutoStop: true,
           healthSyncWeight: true,
-          healthSyncWater: true,
           healthSyncSleep: true,
           healthSyncActivity: true,
           shortcutMode: isIOSDevice() ? 'real' : 'demo',
-          weightShortcutName: 'MounjaroWeight',
-          waterShortcutName: 'MounjaroWater',
           pullShortcutName: 'MounjaroPull',
-          lastSyncedWaterDate: today,
-          lastSyncedWaterMl: 1000
+          lastHealthSyncTime: ''
         }
       };
     }
 
+    // ==================== STORAGE & STATE MIGRATION ====================
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state = JSON.parse(raw);
-          const defaults = createDefaultState();
-          if (!Array.isArray(state.injections)) state.injections = [];
-          if (!Array.isArray(state.weights)) state.weights = [];
-          if (!state.dailyLogs) state.dailyLogs = {};
-          if (!state.sleepLogs) state.sleepLogs = {};
-          if (!state.activityLogs) state.activityLogs = {};
-          if (typeof state.stepGoal === 'undefined') state.stepGoal = 8000;
-          if (typeof state.goalWeight === 'undefined') state.goalWeight = 68.0;
-          if (!state.water) state.water = defaults.water;
-          if (!state.settings) state.settings = defaults.settings;
+        const raw = localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('mounjaro_tracker_data_v3') ||
+          localStorage.getItem('mounjaro_tracker_data_v2');
 
-          // Migrate settings fields cleanly
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const defaults = createDefaultState();
+          state = {
+            ...defaults,
+            ...parsed,
+            injections: Array.isArray(parsed.injections) ? parsed.injections : [],
+            weights: Array.isArray(parsed.weights) ? parsed.weights : [],
+            dailyLogs: parsed.dailyLogs || {},
+            sleepLogs: parsed.sleepLogs || {},
+            activityLogs: parsed.activityLogs || {},
+            settings: {
+              ...defaults.settings,
+              ...(parsed.settings || {})
+            }
+          };
+
+          // Ensure required setting defaults
+          if (typeof state.settings.healthSyncWeight === 'undefined') state.settings.healthSyncWeight = true;
           if (typeof state.settings.healthSyncSleep === 'undefined') state.settings.healthSyncSleep = true;
           if (typeof state.settings.healthSyncActivity === 'undefined') state.settings.healthSyncActivity = true;
           if (!state.settings.shortcutMode) state.settings.shortcutMode = isIOSDevice() ? 'real' : 'demo';
-          if (!state.settings.weightShortcutName) state.settings.weightShortcutName = 'MounjaroWeight';
-          if (!state.settings.waterShortcutName) state.settings.waterShortcutName = 'MounjaroWater';
           if (!state.settings.pullShortcutName) state.settings.pullShortcutName = 'MounjaroPull';
-          if (typeof state.settings.lastSyncedWaterMl === 'undefined') state.settings.lastSyncedWaterMl = 0;
-
-          const todayISO = getTodayISO();
-          if (state.water.date !== todayISO) {
-            state.water.date = todayISO;
-            state.water.current = 0;
-            state.water.history = [];
-            state.settings.lastSyncedWaterDate = todayISO;
-            state.settings.lastSyncedWaterMl = 0;
-          }
-          return;
+          if (!state.stepGoal) state.stepGoal = 8000;
+          if (!state.goalWeight) state.goalWeight = 68.0;
+        } else {
+          state = createDefaultState();
         }
       } catch (e) {
-        console.warn('Could not load saved state, resetting to defaults.', e);
+        state = createDefaultState();
       }
-      state = createDefaultState();
       saveState();
     }
 
@@ -1294,383 +1164,11 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        console.warn('Could not save state to localStorage.', e);
+        // Ignore quota errors silently
       }
     }
 
-    // ==================== SIMPLE APPLE SHORTCUTS SYNC ====================
-    function getUnsyncedWaterMl() {
-      const todayISO = getTodayISO();
-      if (state.settings.lastSyncedWaterDate !== todayISO) {
-        return Number(state.water.current || 0);
-      }
-      return Math.max(0, Number(state.water.current || 0) - Number(state.settings.lastSyncedWaterMl || 0));
-    }
-
-    function setShortcutMode(mode) {
-      state.settings.shortcutMode = mode;
-      saveState();
-      renderDashboard();
-      renderWaterAndSettingsTab();
-      showBanner(
-        mode === 'real' ? 'מצב Apple Shortcuts הופעל 📱' : 'מצב הדמיה הופעל 💻',
-        mode === 'real'
-          ? 'כפתורי הסנכרון יפעילו ישירות את קיצורי הדרך הפשוטים באייפון מול Apple Health.'
-          : 'כפתורי הסנכרון ידמו סנכרון לבדיקה נוחה במחשב.',
-        mode === 'real' ? '📱' : '💻',
-        'bg-rose-100 text-[#FF2D55]'
-      );
-    }
-
-    // 1. Send Weight directly as a plain number to MounjaroWeight
-    function sendWeightToAppleHealth() {
-      if (!state.settings.healthSyncWeight) {
-        showBanner('סנכרון משקל כבוי', 'הפעילי את מתג סנכרון המשקל בלשונית מים והגדרות.', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-
-      const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
-      if (sortedW.length === 0) {
-        showBanner('אין שקילה לשליחה', 'הוסיפי קודם שקילה בלשונית משקל או ביומן.', '⚖️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-
-      const latestW = sortedW[sortedW.length - 1];
-      const weightText = String(latestW.weight);
-
-      if (state.settings.shortcutMode === 'demo') {
-        showBanner(
-          'הדמיית שליחת משקל ❤️',
-          `המשקל ${weightText} ק״ג נשלח לקיצור הדרך ${state.settings.weightShortcutName}.`,
-          '⚖️',
-          'bg-rose-100 text-[#FF2D55]'
-        );
-        return;
-      }
-
-      const shortcutName = (state.settings.weightShortcutName || 'MounjaroWeight').trim();
-      const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(weightText)}`;
-      showBanner('פותח את Shortcuts...', `שולח ${weightText} ק״ג ל-Apple Health.`, '⚖️', 'bg-rose-100 text-[#FF2D55]');
-      window.location.href = shortcutUrl;
-    }
-
-    // 2. Send unsynced Water directly as a plain number (mL) to MounjaroWater
-    function sendWaterToAppleHealth() {
-      if (!state.settings.healthSyncWater) {
-        showBanner('סנכרון מים כבוי', 'הפעילי את מתג סנכרון המים בלשונית מים והגדרות.', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-
-      const todayISO = getTodayISO();
-      const unsyncedMl = getUnsyncedWaterMl();
-
-      if (unsyncedMl <= 0) {
-        showBanner(
-          'כל המים כבר נשלחו היום ✅',
-          'הוסיפי כוס מים חדשה ואז לחצי שוב (כך נמנע רישום כפול ב-Apple Health).',
-          '💧',
-          'bg-emerald-100 text-emerald-700'
-        );
-        return;
-      }
-
-      state.settings.lastSyncedWaterDate = todayISO;
-      state.settings.lastSyncedWaterMl = state.water.current;
-      saveState();
-      renderAll();
-
-      const waterText = String(unsyncedMl);
-
-      if (state.settings.shortcutMode === 'demo') {
-        showBanner(
-          'הדמיית שליחת מים 💧',
-          `נשלחו +${waterText} מ״ל לקיצור הדרך ${state.settings.waterShortcutName}.`,
-          '💧',
-          'bg-sky-100 text-sky-700'
-        );
-        return;
-      }
-
-      const shortcutName = (state.settings.waterShortcutName || 'MounjaroWater').trim();
-      const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(waterText)}`;
-      showBanner('פותח את Shortcuts...', `שולח +${waterText} מ״ל ל-Apple Health.`, '💧', 'bg-sky-100 text-sky-700');
-      window.location.href = shortcutUrl;
-    }
-
-    // 3. Pull Sleep, Steps, Active Calories & Weight via MounjaroPull
-    function pullFromAppleHealth() {
-      const todayISO = getTodayISO();
-
-      if (state.settings.shortcutMode === 'demo') {
-        importHealthPayload({
-          date: todayISO,
-          sleep: 7.6,
-          steps: 8650,
-          kcal: 385,
-          workout: 'הליכה',
-          wmin: 35
-        });
-        return;
-      }
-
-      const shortcutName = (state.settings.pullShortcutName || 'MounjaroPull').trim();
-      const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
-      showBanner(
-        'מפעיל משיכה מ-Apple Health...',
-        `מריץ את ${shortcutName}. כשתקפוץ ההתראה שהועתק, חזרי לכאן ולחצי "קלוט מהלוח".`,
-        '📥',
-        'bg-rose-100 text-[#FF2D55]'
-      );
-      window.location.href = shortcutUrl;
-    }
-
-    async function pasteFromAppleHealthClipboard() {
-      try {
-        if (navigator.clipboard && navigator.clipboard.readText) {
-          const text = await navigator.clipboard.readText();
-          if (text && text.trim()) {
-            const ok = importHealthPayloadFromRawText(text);
-            if (ok) return;
-          }
-        }
-      } catch (e) {
-        // iOS Safari often requires manual paste in textarea
-      }
-      document.getElementById('paste-health-input').value = '';
-      openModal('paste-health-modal');
-    }
-
-    function submitManualHealthPaste() {
-      const raw = document.getElementById('paste-health-input').value.trim();
-      if (!raw) {
-        showBanner('שדה ריק', 'הדביקי את הטקסט שהועתק מקיצור הדרך MounjaroPull.', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-      const ok = importHealthPayloadFromRawText(raw);
-      if (ok) {
-        closeModal('paste-health-modal');
-      }
-    }
-
-    function extractCleanNumber(rawVal, allowDecimal = true) {
-      if (rawVal === undefined || rawVal === null || rawVal === '') return NaN;
-      const str = String(rawVal).trim();
-      const match = str.match(/[\d.,]+/);
-      if (!match) return NaN;
-      let numStr = match[0];
-
-      if (!allowDecimal) {
-        // Remove thousands separators like "8,420"
-        numStr = numStr.replace(/,/g, '');
-        return Math.round(parseFloat(numStr));
-      }
-
-      // Handle comma decimal vs thousands separator
-      if (numStr.includes(',') && !numStr.includes('.')) {
-        const afterComma = numStr.split(',')[1];
-        if (afterComma && afterComma.length <= 2) {
-          numStr = numStr.replace(',', '.');
-        } else {
-          numStr = numStr.replace(/,/g, '');
-        }
-      } else {
-        numStr = numStr.replace(/,/g, '');
-      }
-      return parseFloat(numStr);
-    }
-
-    function importHealthPayloadFromRawText(rawText) {
-      // Forgiving normalization: fix iPhone curly quotes and accidental newlines
-      let cleaned = String(rawText || '')
-        .trim()
-        .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
-        .replace(/[\r\n]+/g, ' ');
-
-      if (cleaned.startsWith('MOUNJARO_SYNC:')) {
-        cleaned = cleaned.replace(/^MOUNJARO_SYNC:/, '').trim();
-      }
-
-      try {
-        const startBrace = cleaned.indexOf('{');
-        const endBrace = cleaned.lastIndexOf('}');
-        if (startBrace >= 0 && endBrace > startBrace) {
-          const jsonSlice = cleaned.slice(startBrace, endBrace + 1);
-          const parsed = JSON.parse(jsonSlice);
-          return importHealthPayload(parsed);
-        }
-        if (cleaned.includes('=')) {
-          const qIndex = cleaned.indexOf('?');
-          const queryPart = qIndex >= 0 ? cleaned.slice(qIndex + 1) : cleaned;
-          const params = new URLSearchParams(queryPart);
-          const obj = {};
-          ['date', 'weight', 'sleep', 'steps', 'kcal', 'activeCalories', 'workout', 'wmin'].forEach(k => {
-            if (params.has(k) && params.get(k) !== '') obj[k] = params.get(k);
-          });
-          return importHealthPayload(obj);
-        }
-      } catch (e) {
-        // Fall through to helpful error message
-      }
-
-      showBanner('פורמט לא מזוהה', 'לא נמצאו נתוני Apple Health תקינים בלוח. הפעילי קודם את MounjaroPull ונסי שוב.', '⚠️', 'bg-amber-100 text-amber-700');
-      return false;
-    }
-
-    function importHealthPayload(data) {
-      if (!data || typeof data !== 'object') return false;
-      const targetDate = (data.date && /^\d{4}-\d{2}-\d{2}$/.test(data.date)) ? data.date : getTodayISO();
-      const importedParts = [];
-
-      // 1) Weight
-      if (state.settings.healthSyncWeight && data.weight !== undefined && data.weight !== '' && data.weight !== null) {
-        const wVal = extractCleanNumber(data.weight, true);
-        if (!isNaN(wVal) && wVal >= 30 && wVal <= 250) {
-          const rounded = Number(wVal.toFixed(1));
-          state.weights = state.weights.filter(w => w.date !== targetDate);
-          state.weights.push({ id: Date.now(), date: targetDate, weight: rounded });
-          importedParts.push(`משקל (${rounded} ק״ג)`);
-        }
-      }
-
-      // 2) Sleep (auto-detects hours, minutes, or seconds!)
-      if (state.settings.healthSyncSleep && data.sleep !== undefined && data.sleep !== '' && data.sleep !== null) {
-        let sVal = extractCleanNumber(data.sleep, true);
-        if (!isNaN(sVal) && sVal > 0) {
-          if (sVal > 1440) {
-            sVal = sVal / 3600; // Seconds to hours (iOS Duration often outputs seconds)
-          } else if (sVal > 24) {
-            sVal = sVal / 60; // Minutes to hours
-          }
-          if (sVal >= 0.5 && sVal <= 20) {
-            const hrs = Number(sVal.toFixed(1));
-            if (!state.sleepLogs) state.sleepLogs = {};
-            state.sleepLogs[targetDate] = {
-              hours: hrs,
-              quality: deriveSleepQuality(hrs),
-              source: 'Apple Health'
-            };
-            importedParts.push(`שינה (${hrs} שע׳)`);
-          }
-        }
-      }
-
-      // 3) Activity (Steps, Active Calories, optional Workout)
-      if (state.settings.healthSyncActivity) {
-        const rawSteps = extractCleanNumber(data.steps, false);
-        const rawKcalVal = (data.kcal !== undefined && data.kcal !== '') ? data.kcal : data.activeCalories;
-        const rawKcal = extractCleanNumber(rawKcalVal, false);
-        const wType = data.workout ? String(data.workout).trim() : '';
-        const wMin = extractCleanNumber(data.wmin, false);
-
-        if ((!isNaN(rawSteps) && rawSteps >= 0) || (!isNaN(rawKcal) && rawKcal >= 0) || (wType && !isNaN(wMin) && wMin > 0)) {
-          if (!state.activityLogs) state.activityLogs = {};
-          const existing = state.activityLogs[targetDate] || { steps: 0, activeCalories: 0, source: 'Apple Health', workouts: [] };
-          const nextSteps = !isNaN(rawSteps) ? rawSteps : existing.steps;
-          const nextKcal = !isNaN(rawKcal) ? rawKcal : existing.activeCalories;
-          const nextWorkouts = Array.isArray(existing.workouts) ? [...existing.workouts] : [];
-
-          if (wType && !isNaN(wMin) && wMin >= 5) {
-            const alreadyExists = nextWorkouts.some(w => w.type === wType && w.duration === wMin);
-            if (!alreadyExists) {
-              const meta = WORKOUT_TYPES.find(w => w.id === wType) || { kcalPerMin: 5 };
-              nextWorkouts.push({ id: Date.now() + 1, type: wType, duration: wMin, calories: Math.round(wMin * meta.kcalPerMin) });
-            }
-          }
-
-          state.activityLogs[targetDate] = {
-            steps: nextSteps,
-            activeCalories: nextKcal,
-            source: 'Apple Health',
-            workouts: nextWorkouts
-          };
-          importedParts.push(`פעילות (${Number(nextSteps || 0).toLocaleString('he-IL')} צעדים)`);
-        }
-      }
-
-      if (importedParts.length === 0) {
-        showBanner('לא יובאו נתונים', 'לא נמצאו ערכים חדשים של משקל, שינה או צעדים בנתונים שנקלטו.', '⚠️', 'bg-amber-100 text-amber-700');
-        return false;
-      }
-
-      saveState();
-      renderAll();
-      showBanner(
-        'נתוני Apple Health נקלטו! ❤️',
-        `עודכנו: ${importedParts.join(' • ')}.`,
-        '❤️',
-        'bg-rose-100 text-[#FF2D55]'
-      );
-      return true;
-    }
-
-    function checkIncomingUrlSync() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const hasSyncData = params.get('sync') === '1' ||
-          params.has('weight') || params.has('sleep') || params.has('steps') || params.has('kcal');
-        if (!hasSyncData) return;
-
-        const payload = {};
-        ['date', 'weight', 'sleep', 'steps', 'kcal', 'activeCalories', 'workout', 'wmin'].forEach(k => {
-          if (params.has(k) && params.get(k) !== '') payload[k] = params.get(k);
-        });
-
-        importHealthPayload(payload);
-
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      } catch (e) {
-        console.warn('URL sync check skipped:', e);
-      }
-    }
-
-    function copyTextToClipboard(text, title, body) {
-      try {
-        const tempArea = document.createElement('textarea');
-        tempArea.value = text;
-        tempArea.style.position = 'fixed';
-        tempArea.style.opacity = '0';
-        document.body.appendChild(tempArea);
-        tempArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempArea);
-        showBanner(title, body, '📋', 'bg-slate-200 text-slate-700');
-      } catch (e) {
-        showBanner('שגיאה בהעתקה', 'לא ניתן להעתיק כרגע ללוח.', '⚠️', 'bg-amber-100 text-amber-700');
-      }
-    }
-
-    // ==================== NAVIGATION & BANNERS ====================
-    function switchTab(tabName) {
-      activeTab = tabName;
-      document.querySelectorAll('.tab-pane').forEach(el => {
-        el.classList.toggle('active', el.id === `tab-${tabName}`);
-      });
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isCurrent = btn.getAttribute('data-tab') === tabName;
-        if (isCurrent) {
-          btn.classList.remove('text-slate-400', 'hover:text-slate-600');
-          btn.classList.add('text-[#6366F1]', 'bg-indigo-50/70');
-        } else {
-          btn.classList.remove('text-[#6366F1]', 'bg-indigo-50/70');
-          btn.classList.add('text-slate-400', 'hover:text-slate-600');
-        }
-      });
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openDateInJournal(iso) {
-      selectedJournalDate = iso;
-      const d = new Date(iso + 'T12:00:00');
-      journalViewYear = d.getFullYear();
-      journalViewMonth = d.getMonth();
-      renderJournal();
-      switchTab('journal');
-    }
-
+    // ==================== NOTIFICATIONS & MODALS ====================
     function showBanner(title, body, icon = '💉', iconBgClass = 'bg-indigo-100 text-indigo-700') {
       const banner = document.getElementById('ios-banner');
       const iconEl = document.getElementById('banner-icon');
@@ -1693,923 +1191,166 @@
     }
 
     function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
     }
 
-    // ==================== CORE CALCULATIONS ====================
-    function getSortedInjectionsDesc() {
+    // ==================== TAB NAVIGATION ====================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === `tab-${tabName}`);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-tab') === tabName;
+        if (isSelected) {
+          btn.classList.add('text-[#6366F1]', 'bg-indigo-50/70');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('text-[#6366F1]', 'bg-indigo-50/70');
+          btn.classList.add('text-slate-400');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function openDateInJournal(isoDate) {
+      selectedJournalDate = isoDate || getTodayISO();
+      const d = new Date(selectedJournalDate + 'T12:00:00');
+      journalViewYear = d.getFullYear();
+      journalViewMonth = d.getMonth();
+      switchTab('journal');
+    }
+
+    // ==================== INJECTION LOGIC ====================
+    function getSortedInjections() {
       return [...state.injections].sort((a, b) => {
-        const dtA = `${a.date}T${a.time || '00:00'}`;
-        const dtB = `${b.date}T${b.time || '00:00'}`;
-        return dtB.localeCompare(dtA);
+        const ka = `${a.date}T${a.time || '00:00'}`;
+        const kb = `${b.date}T${b.time || '00:00'}`;
+        return kb.localeCompare(ka);
       });
     }
 
-    function getRecommendedSiteId() {
-      const sorted = getSortedInjectionsDesc();
-      if (sorted.length === 0) return INJECTION_SITES[0].id;
-      const lastSite = sorted[0].site;
-      const idx = INJECTION_SITES.findIndex(s => s.id === lastSite);
-      return INJECTION_SITES[(idx + 1) % INJECTION_SITES.length].id;
+    function getRecommendedSite() {
+      const sorted = getSortedInjections();
+      if (sorted.length === 0) return INJECTION_SITES[0];
+      const lastSiteId = sorted[0].site;
+      const idx = INJECTION_SITES.findIndex(s => s.id === lastSiteId);
+      if (idx === -1) return INJECTION_SITES[0];
+      return INJECTION_SITES[(idx + 1) % INJECTION_SITES.length];
     }
 
-    function getNextInjectionDateTime() {
-      const sorted = getSortedInjectionsDesc();
+    function getNextInjectionInfo() {
+      const sorted = getSortedInjections();
       const remTime = state.settings.injReminderTime || '20:30';
-      const [hh, mm] = remTime.split(':').map(Number);
+      const [rh, rm] = remTime.split(':').map(Number);
 
+      let targetDate;
       if (sorted.length > 0) {
-        const lastDate = new Date(sorted[0].date + 'T00:00:00');
-        lastDate.setDate(lastDate.getDate() + 7);
-        lastDate.setHours(hh || 20, mm || 30, 0, 0);
-        return lastDate;
+        const last = sorted[0];
+        targetDate = new Date(`${last.date}T${last.time || remTime}:00`);
+        targetDate.setDate(targetDate.getDate() + 7);
+      } else {
+        const now = new Date();
+        const targetDay = Number(state.settings.injReminderDay || 0);
+        let diff = (targetDay - now.getDay() + 7) % 7;
+        targetDate = new Date(now);
+        targetDate.setDate(now.getDate() + diff);
+        targetDate.setHours(rh || 20, rm || 30, 0, 0);
+        if (targetDate <= now) {
+          targetDate.setDate(targetDate.getDate() + 7);
+        }
       }
 
       const now = new Date();
-      const targetDay = Number(state.settings.injReminderDay || 0);
-      const next = new Date(now);
-      let diff = (targetDay - now.getDay() + 7) % 7;
-      next.setDate(now.getDate() + diff);
-      next.setHours(hh || 20, mm || 30, 0, 0);
-      if (next <= now) {
-        next.setDate(next.getDate() + 7);
-      }
-      return next;
-    }
-
-    function isNearInjectionDay(dateISO) {
-      const target = new Date(dateISO + 'T12:00:00');
-      return state.injections.some(inj => {
-        const injD = new Date(inj.date + 'T12:00:00');
-        const diffDays = Math.round((target - injD) / (1000 * 60 * 60 * 24));
-        return diffDays >= 0 && diffDays <= 2;
-      });
-    }
-
-    function getWeeklyActivityStats() {
-      const today = new Date(getTodayISO() + 'T12:00:00');
-      let workoutCount = 0;
-      let strengthCount = 0;
-      Object.keys(state.activityLogs || {}).forEach(dateISO => {
-        const d = new Date(dateISO + 'T12:00:00');
-        const diffDays = Math.round((today - d) / (1000 * 60 * 60 * 24));
-        if (diffDays >= 0 && diffDays < 7) {
-          const entry = state.activityLogs[dateISO];
-          if (entry && Array.isArray(entry.workouts)) {
-            workoutCount += entry.workouts.length;
-            strengthCount += entry.workouts.filter(w => w.type === 'אימון כוח').length;
-          }
-        }
-      });
-      return { workoutCount, strengthCount };
-    }
-
-    function hasStrengthWorkoutNear(dateISO) {
-      const target = new Date(dateISO + 'T12:00:00');
-      return Object.keys(state.activityLogs || {}).some(dISO => {
-        const d = new Date(dISO + 'T12:00:00');
-        const diffDays = Math.round((target - d) / (1000 * 60 * 60 * 24));
-        if (diffDays >= 0 && diffDays <= 1) {
-          const entry = state.activityLogs[dISO];
-          return entry && Array.isArray(entry.workouts) && entry.workouts.some(w => w.type === 'אימון כוח');
-        }
-        return false;
-      });
-    }
-
-    // ==================== RENDER: ALL ====================
-    function renderAll() {
-      renderHeader();
-      renderDashboard();
-      renderJournal();
-      renderInjectionsTab();
-      renderWeightTab();
-      renderWaterAndSettingsTab();
-    }
-
-    function renderHeader() {
-      document.getElementById('header-date-str').textContent = formatHebrewFullDate(getTodayISO());
-    }
-
-    // ==================== RENDER: DASHBOARD ====================
-    function renderDashboard() {
-      const sortedInj = getSortedInjectionsDesc();
-      const latestDose = sortedInj.length > 0 ? sortedInj[0].dose : '2.5';
-      document.getElementById('dash-current-dose-pill').textContent = `${latestDose} מ״ג`;
-
-      const nextDt = getNextInjectionDateTime();
-      const timeStr = `${String(nextDt.getHours()).padStart(2, '0')}:${String(nextDt.getMinutes()).padStart(2, '0')}`;
-      document.getElementById('dash-next-date-label').textContent =
-        `${HEBREW_DAYS[nextDt.getDay()]}, ${nextDt.getDate()} ב${HEBREW_MONTHS[nextDt.getMonth()]} • ${timeStr}`;
-
-      const diffMs = nextDt.getTime() - Date.now();
-      if (diffMs <= 0) {
-        document.getElementById('dash-countdown-days').textContent = 'היום';
-        document.getElementById('dash-countdown-hours').textContent = '0';
-      } else {
-        const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
-        const days = Math.floor(totalHours / 24);
-        const hours = totalHours % 24;
-        document.getElementById('dash-countdown-days').textContent = String(days);
-        document.getElementById('dash-countdown-hours').textContent = String(hours);
-      }
-
-      document.getElementById('dash-recommended-site').textContent = getSiteLabel(getRecommendedSiteId());
-
-      // Weight Summary
-      const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
-      const goalW = Number(state.goalWeight || 68);
-      document.getElementById('dash-goal-weight').textContent = goalW.toFixed(1).replace(/\.0$/, '');
-
-      if (sortedW.length > 0) {
-        const first = sortedW[0];
-        const latest = sortedW[sortedW.length - 1];
-        const loss = first.weight - latest.weight;
-        const lossPct = first.weight > 0 ? (loss / first.weight) * 100 : 0;
-
-        const daysSpan = Math.max(1, (new Date(latest.date + 'T12:00:00') - new Date(first.date + 'T12:00:00')) / (1000 * 60 * 60 * 24));
-        const weeksSpan = Math.max(1, daysSpan / 7);
-        const weeklyAvg = sortedW.length > 1 ? loss / weeksSpan : 0;
-
-        document.getElementById('dash-weight-last-date').textContent = `עדכון אחרון: ${formatShortDate(latest.date)}`;
-        document.getElementById('dash-current-weight').textContent = latest.weight.toFixed(1);
-        document.getElementById('dash-total-loss').textContent = loss >= 0 ? `-${loss.toFixed(1)}` : `+${Math.abs(loss).toFixed(1)}`;
-        document.getElementById('dash-loss-pct').textContent = `${loss >= 0 ? '-' : '+'}${Math.abs(lossPct).toFixed(1)}%`;
-        document.getElementById('dash-weekly-avg').textContent = weeklyAvg >= 0 ? `-${weeklyAvg.toFixed(2)}` : `+${Math.abs(weeklyAvg).toFixed(2)}`;
-
-        const totalToLose = first.weight - goalW;
-        let goalPct = 0;
-        if (totalToLose > 0) {
-          goalPct = Math.max(0, Math.min(100, Math.round((loss / totalToLose) * 100)));
-        } else if (latest.weight <= goalW) {
-          goalPct = 100;
-        }
-        document.getElementById('dash-goal-pct').textContent = `${goalPct}%`;
-        document.getElementById('dash-goal-bar').style.width = `${goalPct}%`;
-      } else {
-        document.getElementById('dash-weight-last-date').textContent = 'הוסיפי שקילה ראשונה';
-        document.getElementById('dash-current-weight').textContent = '--';
-        document.getElementById('dash-total-loss').textContent = '--';
-        document.getElementById('dash-loss-pct').textContent = '0%';
-        document.getElementById('dash-weekly-avg').textContent = '--';
-        document.getElementById('dash-goal-pct').textContent = '0%';
-        document.getElementById('dash-goal-bar').style.width = '0%';
-      }
-
-      // Water Summary
-      const wGoal = Math.max(500, Number(state.water.goal || 2500));
-      const wCurr = Number(state.water.current || 0);
-      const wPct = Math.min(100, Math.round((wCurr / wGoal) * 100));
-      document.getElementById('dash-water-current').textContent = wCurr;
-      document.getElementById('dash-water-goal').textContent = wGoal;
-      document.getElementById('dash-water-pct').textContent = `${wPct}%`;
-      document.getElementById('dash-water-bar').style.width = `${wPct}%`;
-
-      // Apple Health sync status
-      const modeBadge = document.getElementById('dash-health-mode-badge');
-      modeBadge.textContent = state.settings.shortcutMode === 'real' ? 'Shortcuts פעיל' : 'מצב הדמיה';
-      modeBadge.className = state.settings.shortcutMode === 'real'
-        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700'
-        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
-
-      const unsyncedMl = getUnsyncedWaterMl();
-      document.getElementById('dash-send-water-label').textContent = unsyncedMl > 0
-        ? `שלח מים (+${unsyncedMl})`
-        : 'שלח מים ל-Health';
-
-      document.getElementById('dash-health-sync-text').textContent = unsyncedMl > 0
-        ? `${unsyncedMl} מ״ל מים ממתינים לשליחה ל-Health`
-        : 'משקל, מים, שינה ופעילות מוכנים לסנכרון';
-
-      renderDashboardSleepCard();
-      renderDashboardActivityCard();
-    }
-
-    function renderDashboardSleepCard() {
-      const todayISO = getTodayISO();
-      const sleepLogs = state.sleepLogs || {};
-      const dates = Object.keys(sleepLogs).sort();
-      const latestISO = sleepLogs[todayISO] ? todayISO : (dates.length > 0 ? dates[dates.length - 1] : null);
-      const latest = latestISO ? sleepLogs[latestISO] : null;
-
-      const last7 = [];
-      for (let i = 6; i >= 0; i--) {
-        const iso = offsetDateISO(todayISO, -i);
-        last7.push({ iso, entry: sleepLogs[iso] || null });
-      }
-      const valid7 = last7.filter(x => x.entry && Number(x.entry.hours) > 0);
-      const avg7 = valid7.length > 0
-        ? (valid7.reduce((sum, x) => sum + Number(x.entry.hours), 0) / valid7.length)
-        : 0;
-
-      document.getElementById('dash-sleep-source').textContent = (latest && latest.source) ? latest.source : 'Apple Health';
-      document.getElementById('dash-sleep-avg').textContent = valid7.length > 0
-        ? `ממוצע 7 ימים: ${avg7.toFixed(1)} שעות`
-        : 'הוסיפי נתוני שינה ביומן או משכי מ-Health';
-
-      const hoursEl = document.getElementById('dash-sleep-hours');
-      const qualityEl = document.getElementById('dash-sleep-quality');
-
-      if (latest) {
-        hoursEl.textContent = `${Number(latest.hours).toFixed(1)} שע׳`;
-        qualityEl.textContent = latest.quality || 'טובה';
-        if (latest.quality === 'חלשה') {
-          qualityEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
-        } else if (latest.quality === 'בינונית') {
-          qualityEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700';
-        } else {
-          qualityEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
-        }
-      } else {
-        hoursEl.textContent = '--';
-        qualityEl.textContent = 'לא תועד';
-        qualityEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
-      }
-
-      const sparkEl = document.getElementById('dash-sleep-sparkline');
-      sparkEl.innerHTML = last7.map(item => {
-        const hrs = item.entry ? Number(item.entry.hours) : 0;
-        const pct = hrs > 0 ? Math.max(16, Math.min(100, Math.round((hrs / 9) * 100))) : 10;
-        const isLow = hrs > 0 && hrs < 6.2;
-        const barColor = hrs === 0
-          ? 'bg-slate-200'
-          : (isLow ? 'bg-amber-400' : (item.iso === todayISO ? 'bg-blue-600' : 'bg-blue-400/80'));
-        const dayLetter = HEBREW_DAYS[new Date(item.iso + 'T12:00:00').getDay()].replace('יום ', '')[0];
-        return `
-          <button type="button" onclick="openDateInJournal('${item.iso}')" title="${formatShortDate(item.iso)}: ${hrs ? hrs + ' שע׳' : 'ללא נתון'}" class="flex flex-col items-center gap-1 flex-1 h-full justify-end group">
-            <div class="w-full max-w-[14px] rounded-full ${barColor} transition-all" style="height: ${pct}%;"></div>
-            <span class="text-[9px] font-bold text-slate-400 group-hover:text-blue-600">${dayLetter}</span>
-          </button>
-        `;
-      }).join('');
-
-      const lowNearInj = last7.find(x => x.entry && Number(x.entry.hours) < 6.2 && isNearInjectionDay(x.iso));
-      const insightBox = document.getElementById('dash-sleep-insight');
-      const insightText = document.getElementById('dash-sleep-insight-text');
-      if (lowNearInj) {
-        insightBox.classList.remove('hidden');
-        insightText.textContent = `ב-${formatShortDate(lowNearInj.iso)} תועדו ${lowNearInj.entry.hours} שעות שינה בסמוך לזריקה — ייתכן שתרגישי עייפות מוגברת או תנודה קלה במשקל.`;
-      } else {
-        insightBox.classList.add('hidden');
-      }
-    }
-
-    function renderDashboardActivityCard() {
-      const todayISO = getTodayISO();
-      const actDates = Object.keys(state.activityLogs || {}).sort();
-      const todayAct = state.activityLogs && state.activityLogs[todayISO]
-        ? state.activityLogs[todayISO]
-        : (actDates.length > 0 ? state.activityLogs[actDates[actDates.length - 1]] : null);
-
-      const stepGoal = Math.max(1000, Number(state.stepGoal || 8000));
-      const steps = todayAct ? Number(todayAct.steps || 0) : 0;
-      const kcal = todayAct ? Number(todayAct.activeCalories || 0) : 0;
-      const pct = Math.min(100, Math.round((steps / stepGoal) * 100));
-      const { workoutCount, strengthCount } = getWeeklyActivityStats();
-
-      document.getElementById('dash-activity-source').textContent = (todayAct && todayAct.source) ? todayAct.source : 'Apple Health';
-      document.getElementById('dash-activity-weekly').textContent = workoutCount === 1
-        ? 'אימון אחד ב-7 הימים האחרונים'
-        : `${workoutCount} אימונים ב-7 הימים האחרונים`;
-      document.getElementById('dash-activity-steps').textContent = steps.toLocaleString('he-IL');
-      document.getElementById('dash-activity-step-goal').textContent = stepGoal.toLocaleString('he-IL');
-      document.getElementById('dash-activity-step-pct').textContent = `${pct}%`;
-      document.getElementById('dash-activity-step-bar').style.width = `${pct}%`;
-      document.getElementById('dash-activity-calories').textContent = `${kcal} קק״ל`;
-
-      const workouts = (todayAct && Array.isArray(todayAct.workouts)) ? todayAct.workouts : [];
-      const workoutEl = document.getElementById('dash-activity-workout');
-      if (workouts.length > 0) {
-        const firstW = workouts[0];
-        workoutEl.textContent = workouts.length > 1
-          ? `${firstW.type} +${workouts.length - 1}`
-          : `${firstW.type} (${firstW.duration} דק׳)`;
-      } else {
-        workoutEl.textContent = 'יום מנוחה';
-      }
-
-      const insightBox = document.getElementById('dash-activity-insight');
-      const insightText = document.getElementById('dash-activity-insight-text');
-      if (strengthCount >= 2) {
-        insightBox.classList.remove('hidden');
-        insightText.textContent = `שילבת ${strengthCount} אימוני כוח השבוע — מצוין לשמירה על מסת השריר בזמן הירידה במשקל!`;
-      } else if (steps >= stepGoal) {
-        insightBox.classList.remove('hidden');
-        insightText.textContent = `כל הכבוד! עברת היום את יעד הצעדים היומי שלך (${stepGoal.toLocaleString('he-IL')} צעדים).`;
-      } else {
-        insightBox.classList.add('hidden');
-      }
-    }
-
-    // ==================== RENDER: JOURNAL TAB ====================
-    function renderJournal() {
-      renderJournalQuickInjections();
-      renderJournalCalendar();
-      renderJournalDayDetails();
-    }
-
-    function renderJournalQuickInjections() {
-      const container = document.getElementById('journal-quick-injections');
-      const sorted = getSortedInjectionsDesc().slice(0, 6);
-      if (sorted.length === 0) {
-        container.innerHTML = `<span class="text-xs text-slate-400 px-1">אין עדיין זריקות מתועדות</span>`;
-        return;
-      }
-
-      container.innerHTML = sorted.map(inj => {
-        const isSelected = inj.date === selectedJournalDate;
-        return `
-          <button type="button" onclick="openDateInJournal('${inj.date}')" class="shrink-0 px-3 py-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 flex items-center gap-1.5 ${
-            isSelected
-              ? 'bg-[#6366F1] text-white border-[#6366F1] shadow-sm'
-              : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'
-          }">
-            <span>💉</span>
-            <span>${formatShortDate(inj.date)}</span>
-            <span class="${isSelected ? 'text-indigo-100' : 'text-indigo-600'}">${inj.dose} מ״ג</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderJournalCalendar() {
-      document.getElementById('journal-month-title').textContent = `${HEBREW_MONTHS[journalViewMonth]} ${journalViewYear}`;
-      const grid = document.getElementById('journal-calendar-grid');
-
-      const firstDayOfMonth = new Date(journalViewYear, journalViewMonth, 1).getDay();
-      const daysInMonth = new Date(journalViewYear, journalViewMonth + 1, 0).getDate();
-      const todayISO = getTodayISO();
-
-      const injByDate = {};
-      state.injections.forEach(inj => { injByDate[inj.date] = inj; });
-
-      const wtByDate = {};
-      state.weights.forEach(w => { wtByDate[w.date] = w; });
-
-      let cellsHtml = '';
-      for (let i = 0; i < firstDayOfMonth; i++) {
-        cellsHtml += `<div class="h-12"></div>`;
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const iso = `${journalViewYear}-${String(journalViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const hasInj = Boolean(injByDate[iso]);
-        const hasWt = Boolean(wtByDate[iso]);
-        const hasSleep = Boolean(state.sleepLogs && state.sleepLogs[iso]);
-        const actEntry = state.activityLogs ? state.activityLogs[iso] : null;
-        const hasActivity = Boolean(actEntry && (Number(actEntry.steps || 0) > 0 || (actEntry.workouts && actEntry.workouts.length > 0)));
-        const log = state.dailyLogs[iso];
-        const hasLog = Boolean(log && ((log.symptoms && log.symptoms.length > 0) || (log.note && log.note.trim().length > 0)));
-
-        const isSelected = iso === selectedJournalDate;
-        const isToday = iso === todayISO;
-
-        let cellClasses = 'h-12 rounded-2xl flex flex-col items-center justify-center relative transition active:scale-95 border ';
-        if (isSelected) {
-          cellClasses += 'bg-indigo-50 border-[#6366F1] ring-2 ring-indigo-200 font-extrabold text-indigo-900';
-        } else if (isToday) {
-          cellClasses += 'bg-slate-100 border-slate-300 font-bold text-slate-900';
-        } else if (hasInj) {
-          cellClasses += 'bg-indigo-50/40 border-indigo-100/70 font-semibold text-slate-800 hover:bg-indigo-50';
-        } else {
-          cellClasses += 'bg-transparent border-transparent text-slate-700 hover:bg-slate-50';
-        }
-
-        const dotsHtml = `
-          <div class="flex items-center gap-0.5 mt-0.5 h-2">
-            ${hasInj ? `<span class="w-1.5 h-1.5 rounded-full bg-[#6366F1]"></span>` : ''}
-            ${hasWt ? `<span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>` : ''}
-            ${hasSleep ? `<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>` : ''}
-            ${hasActivity ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>` : ''}
-            ${hasLog ? `<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>` : ''}
-          </div>
-        `;
-
-        cellsHtml += `
-          <button type="button" onclick="selectJournalDay('${iso}')" class="${cellClasses}">
-            <span class="text-xs leading-none">${day}</span>
-            ${hasInj ? `<span class="text-[8px] font-extrabold text-[#6366F1] leading-none mt-0.5">${injByDate[iso].dose}</span>` : dotsHtml}
-            ${hasInj && (hasWt || hasSleep || hasActivity || hasLog) ? `<div class="flex gap-0.5 mt-0.5">${hasWt ? '<span class="w-1 h-1 rounded-full bg-[#10B981]"></span>' : ''}${hasSleep ? '<span class="w-1 h-1 rounded-full bg-blue-500"></span>' : ''}${hasActivity ? '<span class="w-1 h-1 rounded-full bg-rose-500"></span>' : ''}${hasLog ? '<span class="w-1 h-1 rounded-full bg-[#F59E0B]"></span>' : ''}</div>` : ''}
-          </button>
-        `;
-      }
-      grid.innerHTML = cellsHtml;
-    }
-
-    function changeJournalMonth(delta) {
-      journalViewMonth += delta;
-      if (journalViewMonth < 0) {
-        journalViewMonth = 11;
-        journalViewYear -= 1;
-      } else if (journalViewMonth > 11) {
-        journalViewMonth = 0;
-        journalViewYear += 1;
-      }
-      renderJournalCalendar();
-    }
-
-    function jumpJournalToToday() {
-      const todayISO = getTodayISO();
-      const d = new Date(todayISO + 'T12:00:00');
-      journalViewYear = d.getFullYear();
-      journalViewMonth = d.getMonth();
-      selectedJournalDate = todayISO;
-      renderJournal();
-    }
-
-    function selectJournalDay(iso) {
-      selectedJournalDate = iso;
-      renderJournal();
-    }
-
-    function renderJournalDayDetails() {
-      const todayISO = getTodayISO();
-      document.getElementById('journal-selected-date-title').textContent = formatHebrewFullDate(selectedJournalDate);
-      document.getElementById('journal-selected-badge').classList.toggle('hidden', selectedJournalDate !== todayISO);
-
-      // A) Injection Section
-      const injBox = document.getElementById('journal-day-injection');
-      const dayInj = state.injections.find(i => i.date === selectedJournalDate);
-      if (dayInj) {
-        injBox.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-[#6366F1] flex items-center justify-center text-lg shrink-0">💉</div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-slate-900 text-sm">זריקת מונג׳רו • ${dayInj.dose} מ״ג</h4>
-                  <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">${dayInj.time || '20:30'}</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">מיקום: <span class="font-bold text-slate-700">${getSiteLabel(dayInj.site)}</span></p>
-                ${dayInj.note ? `<p class="text-[11px] text-slate-500 mt-1 bg-slate-50 px-2.5 py-1 rounded-xl">״${escapeHtml(dayInj.note)}״</p>` : ''}
-              </div>
-            </div>
-            <button type="button" onclick="deleteInjection(${dayInj.id})" class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg">מחק</button>
-          </div>
-        `;
-      } else {
-        injBox.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-lg shrink-0">💉</div>
-              <div>
-                <h4 class="font-bold text-slate-800 text-sm">לא תועדה זריקה ביום זה</h4>
-                <p class="text-[11px] text-slate-400">ניתן לתעד זריקה ישירות לתאריך ${formatShortDate(selectedJournalDate)}</p>
-              </div>
-            </div>
-            <button type="button" onclick="openInjectionModal('${selectedJournalDate}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-2 rounded-xl active:scale-95 transition shrink-0">
-              + זריקה
-            </button>
-          </div>
-        `;
-      }
-
-      // B) Weight Section
-      const wtBox = document.getElementById('journal-day-weight');
-      const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
-      const wtIdx = sortedW.findIndex(w => w.date === selectedJournalDate);
-      const dayWt = wtIdx >= 0 ? sortedW[wtIdx] : null;
-
-      if (dayWt) {
-        const prevWt = wtIdx > 0 ? sortedW[wtIdx - 1] : null;
-        let diffHtml = '<span class="text-[11px] text-slate-400">שקילה ראשונה</span>';
-        if (prevWt) {
-          const diff = dayWt.weight - prevWt.weight;
-          const isDown = diff <= 0;
-          diffHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isDown ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">${diff > 0 ? '+' : ''}${diff.toFixed(1)} ק״ג מהשקילה הקודמת</span>`;
-        }
-
-        wtBox.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">⚖️</div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-slate-900 text-sm">${dayWt.weight.toFixed(1)} ק״ג</h4>
-                  ${diffHtml}
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">נשמר גם ביומן המשקל</p>
-              </div>
-            </div>
-            <button type="button" onclick="deleteWeightEntry(${dayWt.id})" class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg">מחק</button>
-          </div>
-        `;
-      } else {
-        wtBox.innerHTML = `
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-lg shrink-0">⚖️</div>
-              <div>
-                <h4 class="font-bold text-slate-800 text-sm">לא תועדה שקילה ביום זה</h4>
-                <p class="text-[11px] text-slate-400">הזיני משקל לתאריך ${formatShortDate(selectedJournalDate)}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <input id="journal-inline-weight" type="number" step="0.1" min="30" max="250" placeholder="משקל בק״ג (למשל 75.5)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="button" onclick="saveInlineJournalWeight()" class="bg-[#10B981] hover:bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl active:scale-95 transition">שמור</button>
-            </div>
-          </div>
-        `;
-      }
-
-      // C) Sleep Section
-      const sleepBox = document.getElementById('journal-day-sleep');
-      const daySleep = state.sleepLogs ? state.sleepLogs[selectedJournalDate] : null;
-      const showLowSleepTip = daySleep && Number(daySleep.hours) < 6.2 && isNearInjectionDay(selectedJournalDate);
-      const currentQuality = daySleep ? (daySleep.quality || 'טובה') : 'טובה';
-
-      sleepBox.innerHTML = `
-        <div class="space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-2xl ${daySleep ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-400'} flex items-center justify-center text-lg shrink-0">🌙</div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-slate-900 text-sm">
-                    ${daySleep ? `${Number(daySleep.hours).toFixed(1)} שעות שינה` : 'נתוני שינה ליום זה'}
-                  </h4>
-                  ${daySleep ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">${daySleep.quality || 'טובה'}</span>` : ''}
-                </div>
-                <p class="text-[11px] text-slate-500 mt-0.5">
-                  ${daySleep ? `מקור: <span class="font-semibold text-slate-700">${daySleep.source || 'ידני'}</span>` : 'הזיני שעות שינה או משכי מ-Apple Health'}
-                </p>
-              </div>
-            </div>
-            ${daySleep ? `<button type="button" onclick="deleteJournalSleep('${selectedJournalDate}')" class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg">נקה</button>` : ''}
-          </div>
-
-          ${showLowSleepTip ? `
-            <div class="bg-amber-50/80 border border-amber-200/70 rounded-2xl p-2.5 text-[11px] text-amber-900 flex items-start gap-2">
-              <span>💡</span>
-              <span>שינה קצרה סמוך ליום הזרקה נפוצה ועלולה לגרום לעייפות או לעצירה זמנית במשקל — אל דאגה, זה מתאזן.</span>
-            </div>
-          ` : ''}
-
-          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
-            <input id="journal-inline-sleep-hours" type="number" step="0.1" min="1" max="16" value="${daySleep ? daySleep.hours : ''}" placeholder="שעות (7.5)" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <select id="journal-inline-sleep-quality" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="מצוינת" ${currentQuality === 'מצוינת' ? 'selected' : ''}>מצוינת</option>
-              <option value="טובה" ${currentQuality === 'טובה' ? 'selected' : ''}>טובה</option>
-              <option value="בינונית" ${currentQuality === 'בינונית' ? 'selected' : ''}>בינונית</option>
-              <option value="חלשה" ${currentQuality === 'חלשה' ? 'selected' : ''}>חלשה</option>
-            </select>
-            <button type="button" onclick="saveInlineJournalSleep()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-2 rounded-xl text-xs active:scale-95 transition">
-              שמור שינה
-            </button>
-          </div>
-        </div>
-      `;
-
-      // D) Activity & Workouts Section
-      const actBox = document.getElementById('journal-day-activity');
-      const dayAct = state.activityLogs ? state.activityLogs[selectedJournalDate] : null;
-      const dayWorkouts = (dayAct && Array.isArray(dayAct.workouts)) ? dayAct.workouts : [];
-      const workoutOptionsHtml = WORKOUT_TYPES.map(w => `<option value="${w.id}">${w.icon} ${w.label}</option>`).join('');
-      const showStrengthTip = hasStrengthWorkoutNear(selectedJournalDate);
-
-      const workoutsListHtml = dayWorkouts.length > 0
-        ? `<div class="space-y-1.5">
-            ${dayWorkouts.map(w => `
-              <div class="bg-rose-50/60 border border-rose-100 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-base">${getWorkoutIcon(w.type)}</span>
-                  <div class="min-w-0">
-                    <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(w.type)} • ${w.duration} דק׳</p>
-                    <p class="text-[10px] text-slate-500">כ-${w.calories || 0} קק״ל פעילות</p>
-                  </div>
-                </div>
-                <button type="button" onclick="deleteJournalWorkout('${selectedJournalDate}', ${w.id})" class="text-xs text-slate-400 hover:text-rose-600 px-1.5 py-0.5">✕</button>
-              </div>
-            `).join('')}
-          </div>`
-        : '';
-
-      actBox.innerHTML = `
-        <div class="space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-2xl ${dayAct ? 'bg-rose-50 text-rose-500' : 'bg-slate-100 text-slate-400'} flex items-center justify-center text-lg shrink-0">🏃‍♀️</div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-slate-900 text-sm">
-                    ${dayAct ? `${Number(dayAct.steps || 0).toLocaleString('he-IL')} צעדים` : 'פעילות גופנית ביום זה'}
-                  </h4>
-                  ${dayAct ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-700">🔥 ${dayAct.activeCalories || 0} קק״ל</span>` : ''}
-                </div>
-                <p class="text-[11px] text-slate-500 mt-0.5">
-                  ${dayAct ? `מקור: <span class="font-semibold text-slate-700">${dayAct.source || 'ידני'}</span>` : 'הזיני צעדים או תיעוד אימון ליום זה'}
-                </p>
-              </div>
-            </div>
-            ${dayAct ? `<button type="button" onclick="deleteJournalActivity('${selectedJournalDate}')" class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg">נקה</button>` : ''}
-          </div>
-
-          ${workoutsListHtml}
-
-          ${showStrengthTip ? `
-            <div class="bg-rose-50/70 border border-rose-200/70 rounded-2xl p-2.5 text-[11px] text-rose-900 flex items-start gap-2">
-              <span>💪</span>
-              <span>אימון כוח עלול לגרום לאגירת נוזלים זמנית בשריר — תנודה קלה במשקל ביום שאחרי היא טבעית לחלוטין.</span>
-            </div>
-          ` : ''}
-
-          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
-            <input id="journal-inline-steps" type="number" min="0" max="60000" step="100" value="${dayAct ? (dayAct.steps || '') : ''}" placeholder="צעדים (8000)" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <input id="journal-inline-kcal" type="number" min="0" max="5000" step="10" value="${dayAct ? (dayAct.activeCalories || '') : ''}" placeholder="קק״ל (350)" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <button type="button" onclick="saveInlineJournalActivity()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-2.5 py-2 rounded-xl text-xs active:scale-95 transition">
-              עדכן מדדים
-            </button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <select id="journal-inline-workout-type" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
-              ${workoutOptionsHtml}
-            </select>
-            <input id="journal-inline-workout-mins" type="number" min="5" max="300" step="5" placeholder="דקות (45)" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <button type="button" onclick="addInlineJournalWorkout()" class="bg-[#FF2D55] hover:bg-rose-600 text-white font-bold px-2.5 py-2 rounded-xl text-xs active:scale-95 transition">
-              + אימון
-            </button>
-          </div>
-        </div>
-      `;
-
-      // E) Side Effects & Daily Notes
-      const dayLog = state.dailyLogs[selectedJournalDate] || { symptoms: [], note: '' };
-      const chipsContainer = document.getElementById('journal-symptoms-chips');
-      chipsContainer.innerHTML = SYMPTOMS_LIST.map(sym => {
-        const isActive = (dayLog.symptoms || []).includes(sym);
-        return `
-          <button type="button" onclick="toggleJournalSymptom('${escapeHtml(sym)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
-            isActive
-              ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
-              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50'
-          }">
-            ${sym}
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('journal-day-note').value = dayLog.note || '';
-    }
-
-    // ==================== JOURNAL ACTIONS ====================
-    function saveInlineJournalWeight() {
-      const val = parseFloat(document.getElementById('journal-inline-weight').value);
-      if (isNaN(val) || val < 30 || val > 250) {
-        showBanner('ערך לא תקין', 'אנא הזיני משקל תקין בק״ג (למשל 75.5).', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-      state.weights = state.weights.filter(w => w.date !== selectedJournalDate);
-      state.weights.push({ id: Date.now(), date: selectedJournalDate, weight: Number(val.toFixed(1)) });
-      saveState();
-      renderAll();
-      showBanner('שקילה נשמרה ⚖️', `נשמרו ${val.toFixed(1)} ק״ג לתאריך ${formatShortDate(selectedJournalDate)}.`, '⚖️', 'bg-emerald-100 text-emerald-700');
-    }
-
-    function saveInlineJournalSleep() {
-      const hrs = parseFloat(document.getElementById('journal-inline-sleep-hours').value);
-      const quality = document.getElementById('journal-inline-sleep-quality').value;
-      if (isNaN(hrs) || hrs < 1 || hrs > 16) {
-        showBanner('ערך לא תקין', 'אנא הזיני שעות שינה בין 1 ל-16 (למשל 7.5).', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-      if (!state.sleepLogs) state.sleepLogs = {};
-      state.sleepLogs[selectedJournalDate] = {
-        hours: Number(hrs.toFixed(1)),
-        quality,
-        source: 'ידני'
+      const diffMs = Math.max(0, targetDate.getTime() - now.getTime());
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+      return {
+        targetDate,
+        days,
+        hours,
+        isDueNow: targetDate.getTime() <= now.getTime(),
+        currentDose: sorted.length > 0 ? sorted[0].dose : '2.5'
       };
-      saveState();
-      renderAll();
-      showBanner('שינה עודכנה 🌙', `נשמרו ${hrs.toFixed(1)} שעות שינה (${quality}) לתאריך ${formatShortDate(selectedJournalDate)}.`, '🌙', 'bg-blue-100 text-blue-700');
-    }
-
-    function deleteJournalSleep(dateISO) {
-      if (state.sleepLogs && state.sleepLogs[dateISO]) {
-        delete state.sleepLogs[dateISO];
-        saveState();
-        renderAll();
-      }
-    }
-
-    function saveInlineJournalActivity() {
-      const stepsVal = parseInt(document.getElementById('journal-inline-steps').value, 10);
-      const kcalVal = parseInt(document.getElementById('journal-inline-kcal').value, 10);
-      if ((isNaN(stepsVal) || stepsVal < 0) && (isNaN(kcalVal) || kcalVal < 0)) {
-        showBanner('ערך לא תקין', 'אנא הזיני מספר צעדים או קלוריות פעילות.', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-      if (!state.activityLogs) state.activityLogs = {};
-      const existing = state.activityLogs[selectedJournalDate] || { steps: 0, activeCalories: 0, source: 'ידני', workouts: [] };
-      const nextSteps = isNaN(stepsVal) ? existing.steps : stepsVal;
-      const nextKcal = isNaN(kcalVal) ? Math.round(nextSteps * 0.04) : kcalVal;
-
-      state.activityLogs[selectedJournalDate] = {
-        ...existing,
-        steps: nextSteps,
-        activeCalories: nextKcal,
-        source: 'ידני'
-      };
-      saveState();
-      renderAll();
-      showBanner('פעילות עודכנה 🏃‍♀️', `${nextSteps.toLocaleString('he-IL')} צעדים ו-${nextKcal} קק״ל נשמרו לתאריך ${formatShortDate(selectedJournalDate)}.`, '🏃‍♀️', 'bg-rose-100 text-rose-600');
-    }
-
-    function addInlineJournalWorkout() {
-      const type = document.getElementById('journal-inline-workout-type').value;
-      const mins = parseInt(document.getElementById('journal-inline-workout-mins').value, 10);
-      if (isNaN(mins) || mins < 5 || mins > 300) {
-        showBanner('משך אימון לא תקין', 'אנא הזיני משך אימון בדקות (למשל 40).', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-      const meta = WORKOUT_TYPES.find(w => w.id === type) || { kcalPerMin: 5 };
-      const estKcal = Math.round(mins * meta.kcalPerMin);
-
-      if (!state.activityLogs) state.activityLogs = {};
-      if (!state.activityLogs[selectedJournalDate]) {
-        state.activityLogs[selectedJournalDate] = { steps: 0, activeCalories: 0, source: 'ידני', workouts: [] };
-      }
-      const entry = state.activityLogs[selectedJournalDate];
-      if (!Array.isArray(entry.workouts)) entry.workouts = [];
-      entry.workouts.push({ id: Date.now(), type, duration: mins, calories: estKcal });
-      entry.activeCalories = Number(entry.activeCalories || 0) + estKcal;
-      saveState();
-      renderAll();
-      showBanner('אימון נוסף ליומן 🏋️‍♀️', `${type} (${mins} דקות) נוסף לתאריך ${formatShortDate(selectedJournalDate)}.`, '🏋️‍♀️', 'bg-rose-100 text-rose-600');
-    }
-
-    function deleteJournalWorkout(dateISO, workoutId) {
-      const entry = state.activityLogs && state.activityLogs[dateISO];
-      if (!entry || !Array.isArray(entry.workouts)) return;
-      const removed = entry.workouts.find(w => w.id === workoutId);
-      entry.workouts = entry.workouts.filter(w => w.id !== workoutId);
-      if (removed && removed.calories) {
-        entry.activeCalories = Math.max(0, Number(entry.activeCalories || 0) - removed.calories);
-      }
-      saveState();
-      renderAll();
-    }
-
-    function deleteJournalActivity(dateISO) {
-      if (state.activityLogs && state.activityLogs[dateISO]) {
-        delete state.activityLogs[dateISO];
-        saveState();
-        renderAll();
-      }
-    }
-
-    function toggleJournalSymptom(symptom) {
-      if (!state.dailyLogs[selectedJournalDate]) {
-        state.dailyLogs[selectedJournalDate] = { symptoms: [], note: '' };
-      }
-      const log = state.dailyLogs[selectedJournalDate];
-      log.note = document.getElementById('journal-day-note').value;
-      const idx = log.symptoms.indexOf(symptom);
-      if (idx >= 0) {
-        log.symptoms.splice(idx, 1);
-      } else {
-        log.symptoms.push(symptom);
-      }
-      saveState();
-      renderJournal();
-    }
-
-    function saveJournalDailyLog() {
-      const noteText = document.getElementById('journal-day-note').value.trim();
-      const existing = state.dailyLogs[selectedJournalDate] || { symptoms: [], note: '' };
-      if (existing.symptoms.length === 0 && !noteText) {
-        delete state.dailyLogs[selectedJournalDate];
-      } else {
-        state.dailyLogs[selectedJournalDate] = {
-          symptoms: existing.symptoms,
-          note: noteText
-        };
-      }
-      saveState();
-      renderJournal();
-      showBanner('נשמר ביומן 📝', `התיעוד היומי לתאריך ${formatShortDate(selectedJournalDate)} נשמר.`, '📝', 'bg-amber-100 text-amber-700');
-    }
-
-    // ==================== INJECTIONS TAB & MODAL ====================
-    function renderInjectionsTab() {
-      const sorted = getSortedInjectionsDesc();
-      const lastUsedSite = sorted.length > 0 ? sorted[0].site : null;
-      const recommendedSite = getRecommendedSiteId();
-
-      const grid = document.getElementById('rotation-sites-grid');
-      grid.innerHTML = INJECTION_SITES.map(site => {
-        const isRec = site.id === recommendedSite;
-        const isLast = site.id === lastUsedSite;
-        const lastRecord = sorted.find(i => i.site === site.id);
-
-        return `
-          <button type="button" onclick="openInjectionModal(null, '${site.id}')" class="text-right p-3 rounded-2xl border transition active:scale-95 ${
-            isRec
-              ? 'bg-indigo-50 border-[#6366F1] ring-2 ring-indigo-100'
-              : 'bg-slate-50 border-slate-200/80 hover:bg-slate-100'
-          }">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-sm font-extrabold text-slate-900">${site.icon} ${site.label}</span>
-              ${isRec ? '<span class="text-[10px] font-bold bg-[#6366F1] text-white px-2 py-0.5 rounded-full">מומלץ 🎯</span>' : ''}
-              ${!isRec && isLast ? '<span class="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">אחרונה</span>' : ''}
-            </div>
-            <p class="text-[10px] text-slate-500 mt-1">
-              ${lastRecord ? `פעם אחרונה: ${formatShortDate(lastRecord.date)}` : 'טרם הוזרק כאן'}
-            </p>
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('inj-reminder-day').value = String(state.settings.injReminderDay ?? 0);
-      document.getElementById('inj-reminder-time').value = state.settings.injReminderTime || '20:30';
-
-      document.getElementById('injections-count-badge').textContent = `${sorted.length} זריקות`;
-      const list = document.getElementById('injections-history-list');
-      if (sorted.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">אין עדיין זריקות מתועדות. לחצי על "+ תעד זריקה חדשה".</p>`;
-        return;
-      }
-
-      list.innerHTML = sorted.map(inj => `
-        <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between gap-2 border border-slate-100">
-          <button type="button" onclick="openDateInJournal('${inj.date}')" class="flex items-center gap-3 text-right flex-1 min-w-0">
-            <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-xs flex flex-col items-center justify-center shrink-0">
-              <span>${inj.dose}</span>
-              <span class="text-[8px] font-bold">מ״ג</span>
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-slate-900">${formatShortDate(inj.date)} • ${inj.time || '20:30'}</p>
-              <p class="text-[11px] text-slate-500 truncate">${getSiteLabel(inj.site)}${inj.note ? ' • ' + escapeHtml(inj.note) : ''}</p>
-            </div>
-          </button>
-          <button type="button" onclick="deleteInjection(${inj.id})" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded-lg shrink-0">מחק</button>
-        </div>
-      `).join('');
     }
 
     function openInjectionModal(prefillDate = null, prefillSite = null) {
-      const sorted = getSortedInjectionsDesc();
+      const sorted = getSortedInjections();
+      const recommended = getRecommendedSite();
+      modalSelectedDose = sorted.length > 0 ? sorted[0].dose : '2.5';
+      modalSelectedSite = prefillSite || recommended.id;
+
       document.getElementById('modal-inj-date').value = prefillDate || getTodayISO();
-      document.getElementById('modal-inj-time').value = state.settings.injReminderTime || '20:30';
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('modal-inj-time').value = state.settings.injReminderTime || `${hh}:${mm}`;
       document.getElementById('modal-inj-note').value = '';
 
-      modalSelectedDose = sorted.length > 0 ? sorted[0].dose : '2.5';
-      modalSelectedSite = prefillSite || getRecommendedSiteId();
-
-      renderModalPills();
+      renderInjectionModalPills();
       openModal('injection-modal');
     }
 
-    function renderModalPills() {
-      const recSite = getRecommendedSiteId();
+    function renderInjectionModalPills() {
+      const recommended = getRecommendedSite();
 
-      document.getElementById('modal-dose-pills').innerHTML = DOSAGES.map(dose => `
-        <button type="button" onclick="selectModalDose('${dose}')" class="py-2 rounded-xl text-xs font-extrabold border transition active:scale-95 ${
-          modalSelectedDose === dose
-            ? 'bg-[#6366F1] text-white border-[#6366F1] shadow-sm'
-            : 'bg-slate-50 text-slate-700 border-slate-200'
-        }">
-          ${dose} מ״ג
-        </button>
-      `).join('');
+      const doseContainer = document.getElementById('modal-dose-pills');
+      doseContainer.innerHTML = DOSAGES.map(dose => {
+        const selected = modalSelectedDose === dose;
+        return `
+          <button type="button" onclick="selectModalDose('${dose}')" class="py-2 rounded-2xl text-xs font-extrabold border transition active:scale-95 ${
+            selected
+              ? 'bg-[#6366F1] text-white border-[#6366F1] shadow-sm'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }">
+            ${dose} מ״ג
+          </button>
+        `;
+      }).join('');
 
-      document.getElementById('modal-site-pills').innerHTML = INJECTION_SITES.map(site => `
-        <button type="button" onclick="selectModalSite('${site.id}')" class="py-2 px-2.5 rounded-xl text-xs font-bold border transition active:scale-95 flex items-center justify-between ${
-          modalSelectedSite === site.id
-            ? 'bg-indigo-50 text-indigo-900 border-[#6366F1] ring-2 ring-indigo-100'
-            : 'bg-slate-50 text-slate-700 border-slate-200'
-        }">
-          <span>${site.icon} ${site.label}</span>
-          ${site.id === recSite ? '<span class="text-xs">🎯</span>' : ''}
-        </button>
-      `).join('');
+      const siteContainer = document.getElementById('modal-site-pills');
+      siteContainer.innerHTML = INJECTION_SITES.map(site => {
+        const selected = modalSelectedSite === site.id;
+        const isRec = recommended.id === site.id;
+        return `
+          <button type="button" onclick="selectModalSite('${site.id}')" class="py-2.5 px-3 rounded-2xl text-xs font-extrabold border transition active:scale-95 flex items-center justify-center gap-1.5 ${
+            selected
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }">
+            <span>${site.icon}</span>
+            <span>${site.label}</span>
+            ${isRec ? '<span>🎯</span>' : ''}
+          </button>
+        `;
+      }).join('');
     }
 
     function selectModalDose(dose) {
       modalSelectedDose = dose;
-      renderModalPills();
+      renderInjectionModalPills();
     }
 
     function selectModalSite(siteId) {
       modalSelectedSite = siteId;
-      renderModalPills();
+      renderInjectionModalPills();
     }
 
     function saveNewInjection() {
-      const date = document.getElementById('modal-inj-date').value;
+      const date = document.getElementById('modal-inj-date').value || getTodayISO();
       const time = document.getElementById('modal-inj-time').value || '20:30';
       const note = document.getElementById('modal-inj-note').value.trim();
 
-      if (!date) {
-        showBanner('חסר תאריך', 'אנא בחרי את תאריך ההזרקה.', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-
-      state.injections = state.injections.filter(i => i.date !== date);
       state.injections.push({
         id: Date.now(),
         date,
@@ -2619,332 +1360,339 @@
         note
       });
 
+      const d = new Date(date + 'T12:00:00');
+      state.settings.injReminderDay = d.getDay();
+      state.settings.injReminderTime = time;
+
       saveState();
       closeModal('injection-modal');
       renderAll();
-      showBanner(
-        'זריקה תועדה בהצלחה 💉',
-        `${modalSelectedDose} מ״ג ב${getSiteLabel(modalSelectedSite)} (${formatShortDate(date)}).`,
-        '💉',
-        'bg-indigo-100 text-indigo-700'
-      );
+      showBanner('הזריקה תועדה בהצלחה!', `${modalSelectedDose} מ״ג ב${getSiteLabel(modalSelectedSite)} (${formatShortDate(date)})`, '💉', 'bg-indigo-100 text-indigo-700');
     }
 
     function deleteInjection(id) {
       state.injections = state.injections.filter(i => i.id !== id);
       saveState();
       renderAll();
-      showBanner('זריקה נמחקה', 'הרשומה הוסרה מהיסטוריית הזריקות.', '🗑️', 'bg-slate-100 text-slate-600');
+      showBanner('הזריקה נמחקה', 'הרשומה הוסרה מהיסטוריית הזריקות.', '🗑️', 'bg-slate-100 text-slate-700');
     }
 
     function updateInjectionReminder() {
-      state.settings.injReminderDay = parseInt(document.getElementById('inj-reminder-day').value, 10);
+      state.settings.injReminderDay = Number(document.getElementById('inj-reminder-day').value);
       state.settings.injReminderTime = document.getElementById('inj-reminder-time').value || '20:30';
       saveState();
       renderDashboard();
-      showBanner('תזכורת שבועית עודכנה ⏰', `${HEBREW_DAYS[state.settings.injReminderDay]} בשעה ${state.settings.injReminderTime}.`, '⏰', 'bg-indigo-100 text-indigo-700');
+      showBanner('התזכורת עודכנה', `יום קבוע: ${HEBREW_DAYS[state.settings.injReminderDay]} בשעה ${state.settings.injReminderTime}`, '⏰', 'bg-indigo-100 text-indigo-700');
     }
 
-    // ==================== WEIGHT TAB & SVG CHART ====================
-    function renderWeightTab() {
-      const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
-      document.getElementById('weight-goal-input').value = state.goalWeight || 68;
-      if (!document.getElementById('new-weight-date').value) {
-        document.getElementById('new-weight-date').value = getTodayISO();
-      }
-      document.getElementById('weights-count-badge').textContent = `${sortedW.length} שקילות`;
+    // ==================== WEIGHT LOGIC ====================
+    function getSortedWeights() {
+      return [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+    }
 
-      const deltaPill = document.getElementById('weight-chart-delta-pill');
-      if (sortedW.length >= 2) {
-        const diff = sortedW[sortedW.length - 1].weight - sortedW[0].weight;
-        deltaPill.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ק״ג`;
-        deltaPill.className = `text-xs font-extrabold px-2.5 py-1 rounded-xl ${
-          diff <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'
-        }`;
+    function upsertWeight(date, weightVal) {
+      const num = parseFloat(weightVal);
+      if (isNaN(num) || num < 25 || num > 300) return false;
+      const rounded = Math.round(num * 10) / 10;
+      const existing = state.weights.find(w => w.date === date);
+      if (existing) {
+        existing.weight = rounded;
       } else {
-        deltaPill.textContent = '--';
+        state.weights.push({ id: Date.now(), date, weight: rounded });
       }
-
-      renderWeightChart(sortedW);
-
-      const list = document.getElementById('weights-history-list');
-      if (sortedW.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">אין עדיין שקילות מתועדות.</p>`;
-        return;
-      }
-
-      const desc = [...sortedW].reverse();
-      list.innerHTML = desc.map((item, idx) => {
-        const prev = desc[idx + 1];
-        let diffBadge = '<span class="text-[10px] text-slate-400">התחלה</span>';
-        if (prev) {
-          const d = item.weight - prev.weight;
-          diffBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
-            d <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'
-          }">${d > 0 ? '+' : ''}${d.toFixed(1)} ק״ג</span>`;
-        }
-        return `
-          <div class="bg-slate-50 rounded-2xl px-3.5 py-2.5 flex items-center justify-between border border-slate-100">
-            <button type="button" onclick="openDateInJournal('${item.date}')" class="flex items-center gap-3 text-right">
-              <span class="text-sm font-black text-slate-900">${item.weight.toFixed(1)} ק״ג</span>
-              <span class="text-xs text-slate-400">${formatShortDate(item.date)}</span>
-              ${diffBadge}
-            </button>
-            <button type="button" onclick="deleteWeightEntry(${item.id})" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1">מחק</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderWeightChart(sortedW) {
-      const container = document.getElementById('weight-chart-container');
-      if (sortedW.length === 0) {
-        container.innerHTML = `<div class="h-44 flex items-center justify-center text-xs text-slate-400">הוסיפי לפחות 2 שקילות כדי להציג את גרף ההתקדמות</div>`;
-        return;
-      }
-
-      const width = 340;
-      const height = 185;
-      const padL = 34;
-      const padR = 16;
-      const padT = 26;
-      const padB = 26;
-      const plotW = width - padL - padR;
-      const plotH = height - padT - padB;
-
-      const weightsVals = sortedW.map(w => w.weight);
-      const goalW = Number(state.goalWeight || 68);
-      const minVal = Math.min(...weightsVals, goalW) - 1.5;
-      const maxVal = Math.max(...weightsVals) + 1.5;
-      const valRange = Math.max(2, maxVal - minVal);
-
-      const getX = idx => sortedW.length === 1 ? padL + plotW / 2 : padL + (idx / (sortedW.length - 1)) * plotW;
-      const getY = val => padT + ((maxVal - val) / valRange) * plotH;
-
-      const sortedInjAsc = [...state.injections].sort((a, b) => a.date.localeCompare(b.date));
-      const doseChangeDates = {};
-      let lastDoseSeen = null;
-      sortedInjAsc.forEach(inj => {
-        if (inj.dose !== lastDoseSeen) {
-          doseChangeDates[inj.date] = inj.dose;
-          lastDoseSeen = inj.dose;
-        }
-      });
-
-      const points = sortedW.map((w, i) => ({ x: getX(i), y: getY(w.weight), ...w }));
-      const polylinePts = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const areaPts = `${points[0].x.toFixed(1)},${padT + plotH} ${polylinePts} ${points[points.length - 1].x.toFixed(1)},${padT + plotH}`;
-
-      const goalY = getY(goalW);
-
-      const gridLines = [maxVal - 0.5, (maxVal + minVal) / 2, minVal + 0.5].map(v => {
-        const y = getY(v);
-        return `
-          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1" />
-          <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="#94A3B8" font-size="9" font-weight="600">${v.toFixed(0)}</text>
-        `;
-      }).join('');
-
-      const doseMarkers = points.map(p => {
-        const newDose = doseChangeDates[p.date];
-        if (!newDose) return '';
-        return `
-          <line x1="${p.x.toFixed(1)}" y1="${padT - 6}" x2="${p.x.toFixed(1)}" y2="${padT + plotH}" stroke="#6366F1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />
-          <rect x="${(p.x - 18).toFixed(1)}" y="4" width="36" height="15" rx="7" fill="#6366F1" />
-          <text x="${p.x.toFixed(1)}" y="14.5" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800">${newDose}mg</text>
-        `;
-      }).join('');
-
-      const circles = points.map((p, idx) => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5" />
-        ${idx === 0 || idx === points.length - 1 || idx === Math.floor(points.length / 2)
-          ? `<text x="${p.x.toFixed(1)}" y="${height - 8}" text-anchor="middle" fill="#64748B" font-size="9" font-weight="600">${formatShortDate(p.date)}</text>`
-          : ''
-        }
-      `).join('');
-
-      container.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto overflow-visible" dir="ltr">
-          <defs>
-            <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#10B981" stop-opacity="0.28" />
-              <stop offset="100%" stop-color="#10B981" stop-opacity="0.02" />
-            </linearGradient>
-          </defs>
-          ${gridLines}
-          ${doseMarkers}
-          <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${width - padR}" y2="${goalY.toFixed(1)}" stroke="#10B981" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />
-          <text x="${width - padR}" y="${(goalY - 4).toFixed(1)}" text-anchor="end" fill="#059669" font-size="8.5" font-weight="700">יעד ${goalW}</text>
-          ${sortedW.length > 1 ? `<polygon points="${areaPts}" fill="url(#weightAreaGrad)" />` : ''}
-          ${sortedW.length > 1 ? `<polyline points="${polylinePts}" fill="none" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />` : ''}
-          ${circles}
-        </svg>
-      `;
+      saveState();
+      return true;
     }
 
     function addWeightEntry() {
       const date = document.getElementById('new-weight-date').value || getTodayISO();
-      const val = parseFloat(document.getElementById('new-weight-value').value);
-      if (isNaN(val) || val < 30 || val > 250) {
-        showBanner('ערך לא תקין', 'אנא הזיני משקל תקין בק״ג.', '⚠️', 'bg-amber-100 text-amber-700');
+      const val = document.getElementById('new-weight-value').value;
+      if (!upsertWeight(date, val)) {
+        showBanner('ערך לא תקין', 'אנא הזיני משקל תקין בק״ג (למשל 74.5).', '⚠️', 'bg-amber-100 text-amber-700');
         return;
       }
-      state.weights = state.weights.filter(w => w.date !== date);
-      state.weights.push({ id: Date.now(), date, weight: Number(val.toFixed(1)) });
       document.getElementById('new-weight-value').value = '';
-      saveState();
       renderAll();
-      showBanner('שקילה נוספה ⚖️', `${val.toFixed(1)} ק״ג נשמרו לתאריך ${formatShortDate(date)}.`, '⚖️', 'bg-emerald-100 text-emerald-700');
+      showBanner('השקילה נשמרה!', `${parseFloat(val).toFixed(1)} ק״ג בתאריך ${formatShortDate(date)}`, '⚖️', 'bg-emerald-100 text-emerald-700');
     }
 
-    function deleteWeightEntry(id) {
+    function deleteWeight(id) {
       state.weights = state.weights.filter(w => w.id !== id);
       saveState();
       renderAll();
+      showBanner('השקילה נמחקה', 'הרשומה הוסרה מהגרף ומההיסטוריה.', '🗑️', 'bg-slate-100 text-slate-700');
     }
 
     function saveGoalWeight() {
       const val = parseFloat(document.getElementById('weight-goal-input').value);
       if (isNaN(val) || val < 35 || val > 200) {
-        showBanner('ערך לא תקין', 'אנא הזיני משקל יעד בין 35 ל-200 ק״ג.', '⚠️', 'bg-amber-100 text-amber-700');
+        showBanner('יעד לא תקין', 'הזיני משקל יעד בין 35 ל-200 ק״ג.', '⚠️', 'bg-amber-100 text-amber-700');
         return;
       }
-      state.goalWeight = Number(val.toFixed(1));
+      state.goalWeight = Math.round(val * 10) / 10;
       saveState();
       renderAll();
-      showBanner('משקל היעד עודכן 🎯', `יעד המשקל החדש שלך הוא ${state.goalWeight} ק״ג.`, '🎯', 'bg-emerald-100 text-emerald-700');
+      showBanner('משקל היעד עודכן', `היעד החדש שלך הוא ${state.goalWeight} ק״ג 🎯`, '🎯', 'bg-emerald-100 text-emerald-700');
     }
 
-    // ==================== WATER, ACTIVITY & SETTINGS TAB ====================
-    function renderWaterAndSettingsTab() {
-      const wGoal = Math.max(500, Number(state.water.goal || 2500));
-      const wCurr = Number(state.water.current || 0);
-      const pct = Math.min(100, Math.round((wCurr / wGoal) * 100));
-
-      document.getElementById('water-tab-pct').textContent = `${pct}%`;
-      document.getElementById('water-tab-current').textContent = wCurr;
-      document.getElementById('water-tank-fill').style.height = `${pct}%`;
-      document.getElementById('water-goal-input').value = wGoal;
-
-      document.getElementById('water-rem-enabled').checked = Boolean(state.settings.waterRemEnabled);
-      document.getElementById('water-rem-start').value = state.settings.waterRemStart || '08:00';
-      document.getElementById('water-rem-end').value = state.settings.waterRemEnd || '21:00';
-      document.getElementById('water-rem-interval').value = String(state.settings.waterRemInterval || '120');
-      document.getElementById('water-rem-autostop').checked = Boolean(state.settings.waterRemAutoStop);
-
-      // Mode buttons styling
-      const isReal = state.settings.shortcutMode === 'real';
-      const btnReal = document.getElementById('mode-btn-real');
-      const btnDemo = document.getElementById('mode-btn-demo');
-      btnReal.className = `py-2 rounded-xl text-xs font-extrabold transition ${isReal ? 'bg-white text-[#FF2D55] shadow-sm' : 'text-slate-500'}`;
-      btnDemo.className = `py-2 rounded-xl text-xs font-extrabold transition ${!isReal ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`;
-
-      document.getElementById('health-sync-weight').checked = Boolean(state.settings.healthSyncWeight);
-      document.getElementById('health-sync-water').checked = Boolean(state.settings.healthSyncWater);
-      document.getElementById('health-sync-sleep').checked = Boolean(state.settings.healthSyncSleep);
-      document.getElementById('health-sync-activity').checked = Boolean(state.settings.healthSyncActivity);
-      document.getElementById('step-goal-input').value = state.stepGoal || 8000;
-
-      document.getElementById('shortcut-weight-name').value = state.settings.weightShortcutName || 'MounjaroWeight';
-      document.getElementById('shortcut-water-name').value = state.settings.waterShortcutName || 'MounjaroWater';
-      document.getElementById('shortcut-pull-name').value = state.settings.pullShortcutName || 'MounjaroPull';
-
-      const unsyncedMl = getUnsyncedWaterMl();
-      document.getElementById('unsynced-water-note').textContent = unsyncedMl > 0
-        ? `ממתינים לשליחה: ${unsyncedMl} מ״ל`
-        : 'הכול מסונכרן להיום';
-    }
-
-    function addWater(amount) {
-      const prevCurr = state.water.current;
-      state.water.current += amount;
-      state.water.history.push(amount);
-      saveState();
-      renderAll();
-
-      if (prevCurr < state.water.goal && state.water.current >= state.water.goal) {
-        showBanner('הגעת ליעד המים היומי! 🎉', `שתית ${state.water.current} מ״ל היום — התזכורות להיום נעצרו אוטומטית.`, '💧', 'bg-sky-100 text-sky-700');
-      } else {
-        showBanner('נוספו מים 💧', `+${amount} מ״ל (סה״כ היום: ${state.water.current} מ״ל).`, '💧', 'bg-sky-100 text-sky-700');
-      }
-    }
-
-    function undoWater() {
-      if (!state.water.history || state.water.history.length === 0) return;
-      const last = state.water.history.pop();
-      state.water.current = Math.max(0, state.water.current - last);
-      if (state.settings.lastSyncedWaterDate === getTodayISO() && state.settings.lastSyncedWaterMl > state.water.current) {
-        state.settings.lastSyncedWaterMl = state.water.current;
-      }
-      saveState();
-      renderAll();
-    }
-
-    function saveWaterGoal() {
-      const val = parseInt(document.getElementById('water-goal-input').value, 10);
-      if (isNaN(val) || val < 1000 || val > 5000) {
-        showBanner('ערך לא תקין', 'אנא הזיני יעד בין 1,000 ל-5,000 מ״ל.', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-      state.water.goal = val;
-      saveState();
-      renderAll();
-      showBanner('יעד השתייה עודכן 💧', `היעד היומי שלך הוא ${val} מ״ל.`, '💧', 'bg-sky-100 text-sky-700');
-    }
-
-    function saveStepGoal() {
-      const val = parseInt(document.getElementById('step-goal-input').value, 10);
-      if (isNaN(val) || val < 1000 || val > 30000) {
-        showBanner('ערך לא תקין', 'אנא הזיני יעד צעדים בין 1,000 ל-30,000.', '⚠️', 'bg-amber-100 text-amber-700');
-        return;
-      }
-      state.stepGoal = val;
-      saveState();
-      renderAll();
-      showBanner('יעד הצעדים עודכן 🏃‍♀️', `היעד היומי החדש שלך הוא ${val.toLocaleString('he-IL')} צעדים.`, '🏃‍♀️', 'bg-rose-100 text-rose-600');
-    }
-
+    // ==================== WATER REMINDERS LOGIC ====================
     function updateWaterReminderSettings() {
       state.settings.waterRemEnabled = document.getElementById('water-rem-enabled').checked;
-      state.settings.waterRemStart = document.getElementById('water-rem-start').value;
-      state.settings.waterRemEnd = document.getElementById('water-rem-end').value;
-      state.settings.waterRemInterval = document.getElementById('water-rem-interval').value;
-      state.settings.waterRemAutoStop = document.getElementById('water-rem-autostop').checked;
+      state.settings.waterRemStart = document.getElementById('water-rem-start').value || '08:00';
+      state.settings.waterRemEnd = document.getElementById('water-rem-end').value || '21:00';
+      state.settings.waterRemInterval = document.getElementById('water-rem-interval').value || '120';
       saveState();
     }
 
     function simulateWaterReminder() {
-      const remaining = Math.max(0, state.water.goal - state.water.current);
-      if (remaining === 0 && state.settings.waterRemAutoStop) {
-        showBanner('התראה הושהתה ✅', 'כבר הגעת ליעד המים שלך להיום — התזכורות יחזרו מחר בבוקר.', '💧', 'bg-emerald-100 text-emerald-700');
+      if (!state.settings.waterRemEnabled) {
+        showBanner('תזכורות המים כבויות', 'הפעילי את המתג למעלה כדי לקבל תזכורות לשתיית מים בשעות שבחרת.', '💧', 'bg-slate-100 text-slate-600');
         return;
       }
+      showBanner('זמן לכוס מים 💧', 'עצירה קצרה לשתות כוס מים — שתייה מספקת עוזרת להרגשה טובה ומפחיתה תופעות לוואי.', '💧', 'bg-sky-100 text-sky-700');
+    }
+
+    // ==================== APPLE HEALTH & SHORTCUTS LOGIC ====================
+    function setShortcutMode(mode) {
+      state.settings.shortcutMode = mode;
+      saveState();
+      renderAll();
       showBanner(
-        'זמן לשתות כוס מים 💧',
-        `נשארו לך עוד ${remaining} מ״ל להגיע ליעד היומי שלך (${state.water.goal} מ״ל).`,
-        '💧',
-        'bg-sky-100 text-sky-600'
+        mode === 'real' ? 'מצב אייפון אמיתי (Shortcuts)' : 'מצב הדמיה פעיל',
+        mode === 'real'
+          ? 'הכפתורים יפעילו ישירות את קיצור הדרך MounjaroPull באייפון.'
+          : 'הכפתורים ידמו סנכרון מול Apple Health לבדיקה נוחה.',
+        mode === 'real' ? '📱' : '💻',
+        'bg-rose-100 text-[#FF2D55]'
       );
     }
 
     function updateHealthSettings() {
       state.settings.healthSyncWeight = document.getElementById('health-sync-weight').checked;
-      state.settings.healthSyncWater = document.getElementById('health-sync-water').checked;
       state.settings.healthSyncSleep = document.getElementById('health-sync-sleep').checked;
       state.settings.healthSyncActivity = document.getElementById('health-sync-activity').checked;
-      const weightName = document.getElementById('shortcut-weight-name').value.trim();
-      const waterName = document.getElementById('shortcut-water-name').value.trim();
+
       const pullName = document.getElementById('shortcut-pull-name').value.trim();
-      if (weightName) state.settings.weightShortcutName = weightName;
-      if (waterName) state.settings.waterShortcutName = waterName;
       if (pullName) state.settings.pullShortcutName = pullName;
+
       saveState();
       renderDashboard();
+      renderWaterAndSettings();
     }
 
+    function saveStepGoal() {
+      const val = parseInt(document.getElementById('step-goal-input').value, 10);
+      if (isNaN(val) || val < 1000 || val > 30000) {
+        showBanner('יעד לא תקין', 'הזיני יעד צעדים בין 1,000 ל-30,000.', '⚠️', 'bg-amber-100 text-amber-700');
+        return;
+      }
+      state.stepGoal = val;
+      saveState();
+      renderAll();
+      showBanner('יעד הצעדים עודכן', `יעד הצעדים היומי שלך הוא ${val.toLocaleString('he-IL')} צעדים 🏃‍♀️`, '🏃‍♀️', 'bg-rose-100 text-rose-700');
+    }
+
+    // Pull Sleep, Activity & Weight from Apple Health via MounjaroPull
+    function pullFromAppleHealth() {
+      if (state.settings.shortcutMode === 'demo') {
+        simulateAppleHealthPull();
+        return;
+      }
+
+      const shortcutName = state.settings.pullShortcutName || 'MounjaroPull';
+      const url = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
+      showBanner('מפעיל משיכה מ-Apple Health...', 'לאחר שהקיצור יסיים, חזרי לכאן ולחצי על "קלוט מהלוח".', '📥', 'bg-rose-100 text-[#FF2D55]');
+      window.location.href = url;
+    }
+
+    function simulateAppleHealthPull() {
+      const today = getTodayISO();
+      const updated = [];
+
+      if (state.settings.healthSyncActivity) {
+        const prev = state.activityLogs[today] || { steps: 7200, activeCalories: 310, workouts: [] };
+        const nextSteps = Math.min(18000, (prev.steps || 7200) + 650);
+        const nextKcal = Math.min(1200, (prev.activeCalories || 310) + 45);
+        state.activityLogs[today] = {
+          steps: nextSteps,
+          activeCalories: nextKcal,
+          source: 'Apple Health',
+          workouts: prev.workouts || []
+        };
+        updated.push(`${nextSteps.toLocaleString('he-IL')} צעדים`);
+      }
+
+      if (state.settings.healthSyncSleep) {
+        const hrs = 7.6;
+        state.sleepLogs[today] = {
+          hours: hrs,
+          quality: deriveSleepQuality(hrs),
+          source: 'Apple Health'
+        };
+        updated.push(`${hrs} ש׳ שינה`);
+      }
+
+      if (state.settings.healthSyncWeight) {
+        const sortedW = getSortedWeights();
+        const latest = sortedW.length > 0 ? sortedW[sortedW.length - 1].weight : 75.8;
+        upsertWeight(today, latest);
+        updated.push(`${latest} ק״ג`);
+      }
+
+      state.settings.lastHealthSyncTime = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      saveState();
+      renderAll();
+      showBanner('הנתונים נמשכו מ-Apple Health (הדמיה)', updated.length ? `עודכן: ${updated.join(' • ')}` : 'הפעילי לפחות מדד אחד בהגדרות.', '❤️', 'bg-rose-100 text-[#FF2D55]');
+    }
+
+    // 3. Read clipboard or open manual paste modal
+    async function pasteFromAppleHealthClipboard() {
+      if (state.settings.shortcutMode === 'demo') {
+        simulateAppleHealthPull();
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text && parseAndApplyHealthSyncText(text)) {
+            return;
+          }
+        }
+      } catch (e) {
+        // iOS Safari/PWA often restricts programmatic clipboard read; fall back to paste modal
+      }
+
+      document.getElementById('paste-health-input').value = '';
+      openModal('paste-health-modal');
+    }
+
+    function submitManualHealthPaste() {
+      const raw = document.getElementById('paste-health-input').value;
+      if (parseAndApplyHealthSyncText(raw)) {
+        closeModal('paste-health-modal');
+      } else {
+        showBanner('הפורמט לא זוהה', 'ודאי שהדבקת את הפלט שהועתק מ-MounjaroPull (מתחיל ב-MOUNJARO_SYNC:).', '⚠️', 'bg-amber-100 text-amber-700');
+      }
+    }
+
+    function extractNumericValue(val) {
+      if (val === null || typeof val === 'undefined') return null;
+      const cleaned = String(val).replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+      if (!cleaned) return null;
+      const n = parseFloat(cleaned[0]);
+      return isNaN(n) ? null : n;
+    }
+
+    function parseAndApplyHealthSyncText(rawText) {
+      if (!rawText || typeof rawText !== 'string') return false;
+      // Normalize smart quotes & newlines
+      let text = rawText.trim()
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/\r?\n/g, ' ');
+
+      const prefixIdx = text.indexOf('MOUNJARO_SYNC:');
+      if (prefixIdx !== -1) {
+        text = text.slice(prefixIdx + 'MOUNJARO_SYNC:'.length).trim();
+      }
+
+      const startBrace = text.indexOf('{');
+      const endBrace = text.lastIndexOf('}');
+      if (startBrace === -1 || endBrace === -1 || endBrace <= startBrace) return false;
+
+      let data = null;
+      try {
+        data = JSON.parse(text.slice(startBrace, endBrace + 1));
+      } catch (e) {
+        return false;
+      }
+
+      const today = getTodayISO();
+      const updated = [];
+
+      // Steps & Active Calories
+      if (state.settings.healthSyncActivity) {
+        const stepsNum = extractNumericValue(data.steps);
+        const kcalNum = extractNumericValue(data.kcal);
+        if ((stepsNum !== null && stepsNum >= 0) || (kcalNum !== null && kcalNum >= 0)) {
+          const existing = state.activityLogs[today] || { steps: 0, activeCalories: 0, workouts: [] };
+          state.activityLogs[today] = {
+            steps: stepsNum !== null ? Math.round(stepsNum) : (existing.steps || 0),
+            activeCalories: kcalNum !== null ? Math.round(kcalNum) : (existing.activeCalories || 0),
+            source: 'Apple Health',
+            workouts: existing.workouts || []
+          };
+          if (stepsNum !== null) updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים`);
+          if (kcalNum !== null) updated.push(`${Math.round(kcalNum)} קק״ל`);
+        }
+      }
+
+      // Sleep (auto-detect seconds, minutes, or hours)
+      if (state.settings.healthSyncSleep) {
+        let sleepNum = extractNumericValue(data.sleep);
+        if (sleepNum !== null && sleepNum > 0) {
+          if (sleepNum > 200) {
+            sleepNum = sleepNum / 3600; // seconds -> hours
+          } else if (sleepNum > 24) {
+            sleepNum = sleepNum / 60; // minutes -> hours
+          }
+          const roundedSleep = Math.round(sleepNum * 10) / 10;
+          if (roundedSleep > 0 && roundedSleep <= 24) {
+            state.sleepLogs[today] = {
+              hours: roundedSleep,
+              quality: deriveSleepQuality(roundedSleep),
+              source: 'Apple Health'
+            };
+            updated.push(`${roundedSleep} ש׳ שינה`);
+          }
+        }
+      }
+
+      // Weight (e.g. from Zepp Life -> Apple Health)
+      if (state.settings.healthSyncWeight) {
+        const weightNum = extractNumericValue(data.weight);
+        if (weightNum !== null && weightNum >= 25 && weightNum <= 300) {
+          upsertWeight(today, weightNum);
+          updated.push(`${(Math.round(weightNum * 10) / 10).toFixed(1)} ק״ג`);
+        }
+      }
+
+      if (updated.length === 0) {
+        showBanner('לא נמצאו נתונים חדשים', 'הפלט נקרא בהצלחה אך כל השדות היו ריקים.', 'ℹ️', 'bg-slate-100 text-slate-700');
+        return true;
+      }
+
+      state.settings.lastHealthSyncTime = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      saveState();
+      renderAll();
+      showBanner('סונכרן בהצלחה מ-Apple Health! ❤️', `עודכן: ${updated.join(' • ')}`, '❤️', 'bg-rose-100 text-[#FF2D55]');
+      return true;
+    }
+
+    // ==================== BACKUP, RESTORE & RESET ====================
     function copyBackupData() {
-      const jsonStr = JSON.stringify(state, null, 2);
-      copyTextToClipboard(jsonStr, 'גיבוי הועתק ללוח 📋', 'אפשר להדביק את נתוני ה-JSON בפתקים באייפון לשמירה.');
+      try {
+        const jsonStr = JSON.stringify(state);
+        const ta = document.createElement('textarea');
+        ta.value = jsonStr;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, jsonStr.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+
+        if (ok) {
+          showBanner('הגיבוי הועתק ללוח! 📋', 'מומלץ להדביק ולשמור בפתקים (Notes) באייפון.', '📋', 'bg-indigo-100 text-indigo-700');
+        } else {
+          showBanner('שגיאה בהעתקה', 'לא ניתן היה להעתיק ללוח במכשיר זה.', '⚠️', 'bg-amber-100 text-amber-700');
+        }
+      } catch (e) {
+        showBanner('שגיאה בהעתקה', 'נסי שוב מאוחר יותר.', '⚠️', 'bg-amber-100 text-amber-700');
+      }
     }
 
     function confirmRestoreBackup() {
@@ -2952,55 +1700,848 @@
       try {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.injections) && !Array.isArray(parsed.weights))) {
-          throw new Error('Invalid backup structure');
+          throw new Error('Invalid format');
         }
-        state = parsed;
+        const defaults = createDefaultState();
+        state = {
+          ...defaults,
+          ...parsed,
+          settings: { ...defaults.settings, ...(parsed.settings || {}) }
+        };
         saveState();
-        loadState();
         closeModal('restore-modal');
         renderAll();
-        showBanner('הנתונים שוחזרו בהצלחה! ✨', 'כל היסטוריית הזריקות, השקילות והיומן שוחזרה.', '✨', 'bg-emerald-100 text-emerald-700');
+        showBanner('הנתונים שוחזרו בהצלחה! 🎉', 'כל ההיסטוריה שלך טעונה עכשיו באפליקציה.', '📥', 'bg-emerald-100 text-emerald-700');
       } catch (e) {
-        showBanner('גיבוי לא תקין', 'ודאי שהדבקת את קוד ה-JSON המלא שהועתק מהאפליקציה.', '⚠️', 'bg-amber-100 text-amber-700');
+        showBanner('גיבוי לא תקין', 'ודאי שהדבקת את כל טקסט ה-JSON שהועתק בעבר.', '⚠️', 'bg-amber-100 text-amber-700');
       }
     }
 
     function confirmClearAllData() {
-      const todayISO = getTodayISO();
-      state.injections = [];
-      state.weights = [];
-      state.dailyLogs = {};
-      state.sleepLogs = {};
-      state.activityLogs = {};
-      state.water.current = 0;
-      state.water.history = [];
-      state.settings.lastSyncedWaterDate = todayISO;
-      state.settings.lastSyncedWaterMl = 0;
+      const prevSettings = { ...state.settings, lastHealthSyncTime: '' };
+      state = {
+        injections: [],
+        weights: [],
+        dailyLogs: {},
+        sleepLogs: {},
+        activityLogs: {},
+        stepGoal: state.stepGoal || 8000,
+        goalWeight: state.goalWeight || 68.0,
+        settings: prevSettings
+      };
       saveState();
       closeModal('reset-modal');
       renderAll();
-      showBanner('הנתונים אופסו', 'האפליקציה נקייה ומוכנה לנתונים האישיים שלך.', '✨', 'bg-slate-100 text-slate-700');
+      showBanner('האפליקציה אופסה בהצלחה', 'התחלנו נקי — אפשר להזין את הנתונים האישיים שלך.', '✨', 'bg-indigo-100 text-indigo-700');
+    }
+
+    // ==================== JOURNAL LOGIC ====================
+    function changeJournalMonth(delta) {
+      journalViewMonth += delta;
+      if (journalViewMonth < 0) {
+        journalViewMonth = 11;
+        journalViewYear--;
+      } else if (journalViewMonth > 11) {
+        journalViewMonth = 0;
+        journalViewYear++;
+      }
+      renderJournal();
+    }
+
+    function jumpJournalToToday() {
+      const today = getTodayISO();
+      selectedJournalDate = today;
+      const d = new Date(today + 'T12:00:00');
+      journalViewYear = d.getFullYear();
+      journalViewMonth = d.getMonth();
+      renderJournal();
+    }
+
+    function selectJournalDate(iso) {
+      selectedJournalDate = iso;
+      const d = new Date(iso + 'T12:00:00');
+      journalViewYear = d.getFullYear();
+      journalViewMonth = d.getMonth();
+      renderJournal();
+    }
+
+    function toggleSymptomChip(symptom) {
+      if (!state.dailyLogs[selectedJournalDate]) {
+        state.dailyLogs[selectedJournalDate] = { symptoms: [], note: '' };
+      }
+      const list = state.dailyLogs[selectedJournalDate].symptoms || [];
+      const idx = list.indexOf(symptom);
+      if (idx === -1) {
+        list.push(symptom);
+      } else {
+        list.splice(idx, 1);
+      }
+      state.dailyLogs[selectedJournalDate].symptoms = list;
+      saveState();
+      renderJournal();
+    }
+
+    function saveJournalDailyLog() {
+      const note = document.getElementById('journal-day-note').value.trim();
+      if (!state.dailyLogs[selectedJournalDate]) {
+        state.dailyLogs[selectedJournalDate] = { symptoms: [], note: '' };
+      }
+      state.dailyLogs[selectedJournalDate].note = note;
+
+      if (state.dailyLogs[selectedJournalDate].symptoms.length === 0 && !note) {
+        delete state.dailyLogs[selectedJournalDate];
+      }
+      saveState();
+      renderJournal();
+      showBanner('היומן עודכן', `תופעות והערות נשמרו עבור ${formatShortDate(selectedJournalDate)}.`, '📝', 'bg-amber-100 text-amber-700');
+    }
+
+    function saveJournalWeight() {
+      const inp = document.getElementById('journal-weight-input');
+      if (!inp) return;
+      if (!upsertWeight(selectedJournalDate, inp.value)) {
+        showBanner('משקל לא תקין', 'אנא הזיני מספר תקין בק״ג.', '⚠️', 'bg-amber-100 text-amber-700');
+        return;
+      }
+      renderAll();
+      showBanner('שקילה נשמרה ביומן', `${parseFloat(inp.value).toFixed(1)} ק״ג (${formatShortDate(selectedJournalDate)})`, '⚖️', 'bg-emerald-100 text-emerald-700');
+    }
+
+    function saveJournalSleep() {
+      const inp = document.getElementById('journal-sleep-hours');
+      const qualSel = document.getElementById('journal-sleep-quality');
+      if (!inp) return;
+      const hrs = parseFloat(inp.value);
+      if (isNaN(hrs) || hrs <= 0 || hrs > 24) {
+        showBanner('שעות שינה לא תקינות', 'אנא הזיני ערך בין 0.5 ל-24 שעות.', '⚠️', 'bg-amber-100 text-amber-700');
+        return;
+      }
+      const rounded = Math.round(hrs * 10) / 10;
+      const quality = qualSel && qualSel.value ? qualSel.value : deriveSleepQuality(rounded);
+      state.sleepLogs[selectedJournalDate] = {
+        hours: rounded,
+        quality,
+        source: 'ידני'
+      };
+      saveState();
+      renderAll();
+      showBanner('נתוני השינה נשמרו', `${rounded} שעות (${quality}) בתאריך ${formatShortDate(selectedJournalDate)}.`, '🌙', 'bg-blue-100 text-blue-700');
+    }
+
+    function saveJournalStepsAndCalories() {
+      const stepsEl = document.getElementById('journal-steps-input');
+      const kcalEl = document.getElementById('journal-kcal-input');
+      if (!stepsEl || !kcalEl) return;
+      const steps = Math.max(0, parseInt(stepsEl.value, 10) || 0);
+      const kcal = Math.max(0, parseInt(kcalEl.value, 10) || 0);
+      const existing = state.activityLogs[selectedJournalDate] || { steps: 0, activeCalories: 0, workouts: [] };
+      state.activityLogs[selectedJournalDate] = {
+        steps,
+        activeCalories: kcal,
+        source: existing.source === 'Apple Health' ? 'Apple Health' : 'ידני',
+        workouts: existing.workouts || []
+      };
+      saveState();
+      renderAll();
+      showBanner('פעילות עודכנה', `${steps.toLocaleString('he-IL')} צעדים • ${kcal} קק״ל פעילות.`, '🏃‍♀️', 'bg-rose-100 text-rose-700');
+    }
+
+    function addJournalWorkout() {
+      const typeEl = document.getElementById('journal-workout-type');
+      const durEl = document.getElementById('journal-workout-duration');
+      if (!typeEl || !durEl) return;
+      const type = typeEl.value;
+      const duration = Math.max(5, parseInt(durEl.value, 10) || 30);
+      const meta = WORKOUT_TYPES.find(w => w.id === type) || { kcalPerMin: 5 };
+      const calories = Math.round(duration * meta.kcalPerMin);
+
+      if (!state.activityLogs[selectedJournalDate]) {
+        state.activityLogs[selectedJournalDate] = { steps: 0, activeCalories: 0, source: 'ידני', workouts: [] };
+      }
+      if (!Array.isArray(state.activityLogs[selectedJournalDate].workouts)) {
+        state.activityLogs[selectedJournalDate].workouts = [];
+      }
+      state.activityLogs[selectedJournalDate].workouts.push({
+        id: Date.now(),
+        type,
+        duration,
+        calories
+      });
+      state.activityLogs[selectedJournalDate].activeCalories = (state.activityLogs[selectedJournalDate].activeCalories || 0) + calories;
+      saveState();
+      renderAll();
+      showBanner('אימון נוסף ליומן! 💪', `${type} — ${duration} דקות (${calories} קק״ל).`, '🏋️‍♀️', 'bg-rose-100 text-rose-700');
+    }
+
+    function deleteJournalWorkout(workoutId) {
+      const log = state.activityLogs[selectedJournalDate];
+      if (!log || !Array.isArray(log.workouts)) return;
+      log.workouts = log.workouts.filter(w => w.id !== workoutId);
+      saveState();
+      renderAll();
+    }
+
+    // ==================== RENDER: DASHBOARD ====================
+    function renderDashboard() {
+      const today = getTodayISO();
+      document.getElementById('header-date-str').textContent = formatHebrewFullDate(today);
+
+      // 1. Next Injection Countdown
+      const nextInj = getNextInjectionInfo();
+      const recSite = getRecommendedSite();
+      document.getElementById('dash-current-dose-pill').textContent = `${nextInj.currentDose} מ״ג`;
+      document.getElementById('dash-countdown-days').textContent = nextInj.days;
+      document.getElementById('dash-countdown-hours').textContent = nextInj.hours;
+      document.getElementById('dash-recommended-site').textContent = recSite.label;
+
+      const td = nextInj.targetDate;
+      const timeStr = `${String(td.getHours()).padStart(2, '0')}:${String(td.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('dash-next-date-label').textContent = nextInj.isDueNow
+        ? 'הגיע זמן הזריקה השבועית שלך!'
+        : `${HEBREW_DAYS[td.getDay()]}, ${td.getDate()} ב${HEBREW_MONTHS[td.getMonth()]} • ${timeStr}`;
+
+      // 2. Weight Summary
+      const sortedW = getSortedWeights();
+      document.getElementById('dash-goal-weight').textContent = state.goalWeight;
+      if (sortedW.length > 0) {
+        const first = sortedW[0];
+        const latest = sortedW[sortedW.length - 1];
+        const loss = first.weight - latest.weight;
+        const lossPct = first.weight > 0 ? (loss / first.weight) * 100 : 0;
+
+        document.getElementById('dash-weight-last-date').textContent = `שקילה אחרונה: ${formatShortDate(latest.date)}`;
+        document.getElementById('dash-current-weight').textContent = latest.weight.toFixed(1);
+        document.getElementById('dash-total-loss').textContent = loss >= 0 ? `-${loss.toFixed(1)}` : `+${Math.abs(loss).toFixed(1)}`;
+        document.getElementById('dash-loss-pct').textContent = `${Math.abs(lossPct).toFixed(1)}%`;
+
+        const daySpan = Math.max(1, (new Date(latest.date + 'T12:00:00') - new Date(first.date + 'T12:00:00')) / (1000 * 60 * 60 * 24));
+        const weeks = Math.max(1, daySpan / 7);
+        const weeklyAvg = sortedW.length > 1 ? loss / weeks : 0;
+        document.getElementById('dash-weekly-avg').textContent = weeklyAvg >= 0 ? `-${weeklyAvg.toFixed(2)}` : `+${Math.abs(weeklyAvg).toFixed(2)}`;
+
+        const totalNeeded = first.weight - state.goalWeight;
+        let goalPct = 0;
+        if (totalNeeded > 0) {
+          goalPct = Math.min(100, Math.max(0, (loss / totalNeeded) * 100));
+        } else if (latest.weight <= state.goalWeight) {
+          goalPct = 100;
+        }
+        document.getElementById('dash-goal-pct').textContent = `${Math.round(goalPct)}%`;
+        document.getElementById('dash-goal-bar').style.width = `${goalPct}%`;
+      } else {
+        document.getElementById('dash-weight-last-date').textContent = 'אין שקילות עדיין';
+        document.getElementById('dash-current-weight').textContent = '--';
+        document.getElementById('dash-total-loss').textContent = '--';
+        document.getElementById('dash-loss-pct').textContent = '0%';
+        document.getElementById('dash-weekly-avg').textContent = '--';
+        document.getElementById('dash-goal-pct').textContent = '0%';
+        document.getElementById('dash-goal-bar').style.width = '0%';
+      }
+
+      // 3. Sleep Summary
+      const last7Dates = [];
+      for (let i = 6; i >= 0; i--) {
+        last7Dates.push(offsetDateISO(today, -i));
+      }
+      const sleepEntries7 = last7Dates.map(d => state.sleepLogs[d]).filter(Boolean);
+      const todaySleep = state.sleepLogs[today];
+
+      if (todaySleep) {
+        document.getElementById('dash-sleep-hours').textContent = `${todaySleep.hours} שע׳`;
+        const qEl = document.getElementById('dash-sleep-quality');
+        qEl.textContent = todaySleep.quality;
+        qEl.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${getSleepQualityBadgeClass(todaySleep.quality)}`;
+        document.getElementById('dash-sleep-source').textContent = todaySleep.source || 'Apple Health';
+      } else {
+        document.getElementById('dash-sleep-hours').textContent = '--';
+        const qEl = document.getElementById('dash-sleep-quality');
+        qEl.textContent = 'לא תועד';
+        qEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+      }
+
+      if (sleepEntries7.length > 0) {
+        const avgSleep = sleepEntries7.reduce((s, e) => s + e.hours, 0) / sleepEntries7.length;
+        document.getElementById('dash-sleep-avg').textContent = `ממוצע 7 ימים: ${avgSleep.toFixed(1)} שעות`;
+      } else {
+        document.getElementById('dash-sleep-avg').textContent = 'משכי נתונים מ-Apple Health או הוסיפי ביומן';
+      }
+
+      // 7-day sparkline
+      const sparkEl = document.getElementById('dash-sleep-sparkline');
+      sparkEl.innerHTML = last7Dates.map(d => {
+        const entry = state.sleepLogs[d];
+        const hPct = entry ? Math.min(100, Math.max(15, (entry.hours / 9.5) * 100)) : 12;
+        const barColor = !entry
+          ? 'bg-slate-200'
+          : entry.hours >= 7
+            ? 'bg-blue-500'
+            : entry.hours >= 6
+              ? 'bg-amber-400'
+              : 'bg-rose-400';
+        const isToday = d === today;
+        return `
+          <div class="flex flex-col items-center gap-1 flex-1">
+            <div class="w-full h-9 flex items-end justify-center">
+              <div class="w-3 rounded-t-md ${barColor} ${isToday ? 'ring-2 ring-blue-300' : ''}" style="height: ${hPct}%;"></div>
+            </div>
+            <span class="text-[9px] ${isToday ? 'font-extrabold text-blue-600' : 'text-slate-400'}">${d.slice(8)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Sleep contextual insight
+      const sleepInsightBox = document.getElementById('dash-sleep-insight');
+      if (todaySleep && todaySleep.hours < 6.5) {
+        sleepInsightBox.classList.remove('hidden');
+        document.getElementById('dash-sleep-insight-text').textContent =
+          'שינה קצרה מ-6.5 שעות יכולה להגביר תחושת עייפות או חשקים למתוק — הקפידי היום על שתיית מים וארוחות חלבון מסודרות.';
+      } else {
+        sleepInsightBox.classList.add('hidden');
+      }
+
+      // 4. Activity & Workouts Summary
+      const todayAct = state.activityLogs[today] || { steps: 0, activeCalories: 0, workouts: [], source: 'Apple Health' };
+      const stepGoal = state.stepGoal || 8000;
+      const steps = todayAct.steps || 0;
+      const stepPct = Math.min(100, Math.round((steps / stepGoal) * 100));
+
+      let weeklyWorkoutsCount = 0;
+      let hasStrengthRecently = false;
+      last7Dates.forEach(d => {
+        const log = state.activityLogs[d];
+        if (log && Array.isArray(log.workouts)) {
+          weeklyWorkoutsCount += log.workouts.length;
+          if (log.workouts.some(w => w.type === 'אימון כוח')) {
+            hasStrengthRecently = true;
+          }
+        }
+      });
+
+      document.getElementById('dash-activity-source').textContent = todayAct.source || 'Apple Health';
+      document.getElementById('dash-activity-weekly').textContent = `${weeklyWorkoutsCount} אימונים ב-7 הימים האחרונים`;
+      document.getElementById('dash-activity-steps').textContent = steps.toLocaleString('he-IL');
+      document.getElementById('dash-activity-step-goal').textContent = stepGoal.toLocaleString('he-IL');
+      document.getElementById('dash-activity-step-pct').textContent = `${stepPct}%`;
+      document.getElementById('dash-activity-step-bar').style.width = `${stepPct}%`;
+      document.getElementById('dash-activity-calories').textContent = `${todayAct.activeCalories || 0} קק״ל`;
+
+      const todayWorkouts = Array.isArray(todayAct.workouts) ? todayAct.workouts : [];
+      document.getElementById('dash-activity-workout').textContent = todayWorkouts.length > 0
+        ? `${todayWorkouts[0].type} (${todayWorkouts[0].duration} דק׳)`
+        : 'יום מנוחה';
+
+      const actInsightBox = document.getElementById('dash-activity-insight');
+      if (todayWorkouts.some(w => w.type === 'אימון כוח')) {
+        actInsightBox.classList.remove('hidden');
+        document.getElementById('dash-activity-insight-text').textContent =
+          'אימון כוח היום! שילוב התנגדות בתהליך עם מונג׳רו שומר מצוין על מסת השריר (וזכרי שתיתכן אגירת נוזלים קלה וזמנית מחר על המשקל).';
+      } else if (steps >= stepGoal) {
+        actInsightBox.classList.remove('hidden');
+        document.getElementById('dash-activity-insight-text').textContent =
+          `אלופה! עברת את יעד הצעדים היומי (${stepGoal.toLocaleString('he-IL')} צעדים).`;
+      } else if (hasStrengthRecently) {
+        actInsightBox.classList.add('hidden');
+      } else {
+        actInsightBox.classList.add('hidden');
+      }
+
+      // 5. Apple Health Quick Sync Card
+      const isReal = state.settings.shortcutMode === 'real';
+      document.getElementById('dash-health-mode-badge').textContent = isReal ? 'Shortcuts' : 'הדמיה';
+      document.getElementById('dash-health-sync-text').textContent = state.settings.lastHealthSyncTime
+        ? `סנכרון אחרון היום ב-${state.settings.lastHealthSyncTime}`
+        : (isReal ? 'מוכן לסנכרון מול Shortcuts באייפון' : 'מצב הדמיה — ניתן להחליף בהגדרות');
+    }
+
+    // ==================== RENDER: JOURNAL ====================
+    function renderJournal() {
+      const today = getTodayISO();
+      if (!selectedJournalDate) selectedJournalDate = today;
+
+      // 1. Quick Jump to Recent Injections
+      const recentInj = getSortedInjections().slice(0, 6);
+      const quickEl = document.getElementById('journal-quick-injections');
+      if (recentInj.length === 0) {
+        quickEl.innerHTML = `<span class="text-[11px] text-slate-400 px-1">אין זריקות מתועדות עדיין</span>`;
+      } else {
+        quickEl.innerHTML = recentInj.map(inj => {
+          const isSel = inj.date === selectedJournalDate;
+          return `
+            <button type="button" onclick="selectJournalDate('${inj.date}')" class="shrink-0 px-3 py-1.5 rounded-2xl text-[11px] font-bold border transition active:scale-95 flex items-center gap-1.5 ${
+              isSel
+                ? 'bg-[#6366F1] text-white border-[#6366F1] shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'
+            }">
+              <span>💉</span>
+              <span>${formatShortDate(inj.date)}</span>
+              <span class="${isSel ? 'text-indigo-100' : 'text-indigo-600'}">${inj.dose} מ״ג</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 2. Calendar Month Grid
+      document.getElementById('journal-month-title').textContent = `${HEBREW_MONTHS[journalViewMonth]} ${journalViewYear}`;
+
+      const firstDayOfMonth = new Date(journalViewYear, journalViewMonth, 1).getDay();
+      const daysInMonth = new Date(journalViewYear, journalViewMonth + 1, 0).getDate();
+
+      const injDates = new Set(state.injections.map(i => i.date));
+      const weightDates = new Set(state.weights.map(w => w.date));
+
+      let gridHtml = '';
+      for (let i = 0; i < firstDayOfMonth; i++) {
+        gridHtml += `<div class="h-11"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${journalViewYear}-${String(journalViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isSelected = iso === selectedJournalDate;
+        const isToday = iso === today;
+
+        const hasInj = injDates.has(iso);
+        const hasWeight = weightDates.has(iso);
+        const hasSleep = Boolean(state.sleepLogs[iso]);
+        const act = state.activityLogs[iso];
+        const hasActivity = Boolean(act && ((act.steps || 0) > 0 || (act.workouts && act.workouts.length > 0)));
+        const dlog = state.dailyLogs[iso];
+        const hasNote = Boolean(dlog && ((dlog.symptoms && dlog.symptoms.length > 0) || dlog.note));
+
+        const dots = [];
+        if (hasInj) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-[#6366F1]"></span>');
+        if (hasWeight) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>');
+        if (hasSleep) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>');
+        if (hasActivity) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>');
+        if (hasNote) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>');
+
+        gridHtml += `
+          <button type="button" onclick="selectJournalDate('${iso}')" class="h-11 rounded-2xl flex flex-col items-center justify-center gap-1 transition active:scale-95 ${
+            isSelected
+              ? 'bg-indigo-600 text-white shadow-md font-extrabold'
+              : isToday
+                ? 'bg-indigo-50 text-indigo-700 font-extrabold border border-indigo-200'
+                : 'hover:bg-slate-100 text-slate-700 font-semibold'
+          }">
+            <span class="text-xs leading-none">${day}</span>
+            <div class="flex items-center justify-center gap-0.5 h-2 ${isSelected ? 'opacity-90' : ''}">
+              ${dots.join('')}
+            </div>
+          </button>
+        `;
+      }
+      document.getElementById('journal-calendar-grid').innerHTML = gridHtml;
+
+      // 3. Selected Day Details Header
+      document.getElementById('journal-selected-date-title').textContent = formatHebrewFullDate(selectedJournalDate);
+      document.getElementById('journal-selected-badge').classList.toggle('hidden', selectedJournalDate !== today);
+
+      // A) Day Injection Section
+      const dayInjections = state.injections.filter(i => i.date === selectedJournalDate);
+      const injBox = document.getElementById('journal-day-injection');
+      if (dayInjections.length > 0) {
+        injBox.innerHTML = dayInjections.map(inj => `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg shrink-0">💉</div>
+              <div>
+                <h4 class="font-extrabold text-slate-900 text-sm">זריקת ${inj.dose} מ״ג • ${getSiteLabel(inj.site)}</h4>
+                <p class="text-[11px] text-slate-500">שעה ${inj.time}${inj.note ? ' • ' + escapeHtml(inj.note) : ''}</p>
+              </div>
+            </div>
+            <button type="button" onclick="deleteInjection(${inj.id})" class="text-[11px] text-rose-500 font-bold px-2 py-1 rounded-xl hover:bg-rose-50">מחק</button>
+          </div>
+        `).join('<hr class="my-2 border-slate-100" />');
+      } else {
+        injBox.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-lg shrink-0">💉</div>
+              <div>
+                <h4 class="font-bold text-slate-700 text-sm">אין זריקה ביום זה</h4>
+                <p class="text-[11px] text-slate-400">ניתן לתעד זריקה לתאריך זה</p>
+              </div>
+            </div>
+            <button type="button" onclick="openInjectionModal('${selectedJournalDate}')" class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl active:scale-95 transition">
+              + תעד זריקה
+            </button>
+          </div>
+        `;
+      }
+
+      // B) Day Weight Section
+      const dayWeight = state.weights.find(w => w.date === selectedJournalDate);
+      document.getElementById('journal-day-weight').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">⚖️</div>
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm">שקילה יומית</h4>
+              <p class="text-[11px] text-slate-400">${dayWeight ? `מתועד: ${dayWeight.weight.toFixed(1)} ק״ג` : 'לא תועדה שקילה ביום זה'}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="journal-weight-input" type="number" step="0.1" value="${dayWeight ? dayWeight.weight : ''}" placeholder="ק״ג" class="w-20 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-center text-slate-900" />
+            <button type="button" onclick="saveJournalWeight()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl active:scale-95 transition">שמור</button>
+          </div>
+        </div>
+      `;
+
+      // C) Day Sleep Section
+      const daySleep = state.sleepLogs[selectedJournalDate];
+      document.getElementById('journal-day-sleep').innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">🌙</div>
+              <div>
+                <h4 class="font-extrabold text-slate-900 text-sm">שינה בלילה שלפני</h4>
+                <p class="text-[11px] text-slate-400">${daySleep ? `${daySleep.hours} שעות • איכות ${daySleep.quality} (${daySleep.source || 'ידני'})` : 'לא תועדה שינה ביום זה'}</p>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="journal-sleep-hours" type="number" step="0.1" min="0.5" max="24" value="${daySleep ? daySleep.hours : ''}" placeholder="שעות (7.5)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800" />
+            <select id="journal-sleep-quality" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800">
+              <option value="מצוינת" ${daySleep && daySleep.quality === 'מצוינת' ? 'selected' : ''}>מצוינת</option>
+              <option value="טובה" ${!daySleep || daySleep.quality === 'טובה' ? 'selected' : ''}>טובה</option>
+              <option value="בינונית" ${daySleep && daySleep.quality === 'בינונית' ? 'selected' : ''}>בינונית</option>
+              <option value="חלשה" ${daySleep && daySleep.quality === 'חלשה' ? 'selected' : ''}>חלשה</option>
+            </select>
+            <button type="button" onclick="saveJournalSleep()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl active:scale-95 transition">שמור</button>
+          </div>
+        </div>
+      `;
+
+      // D) Day Activity & Workouts Section
+      const dayAct = state.activityLogs[selectedJournalDate] || { steps: '', activeCalories: '', workouts: [] };
+      const dayWorkouts = Array.isArray(dayAct.workouts) ? dayAct.workouts : [];
+      const hasStrengthToday = dayWorkouts.some(w => w.type === 'אימון כוח');
+
+      document.getElementById('journal-day-activity').innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-lg shrink-0">🏃‍♀️</div>
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm">פעילות גופנית ואימונים</h4>
+              <p class="text-[11px] text-slate-400">צעדים, קלוריות פעילות ואימונים ביום זה</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div>
+              <label class="block text-[10px] text-slate-500 mb-1">צעדים</label>
+              <input id="journal-steps-input" type="number" min="0" value="${dayAct.steps || ''}" placeholder="8000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-500 mb-1">קלוריות פעילות</label>
+              <input id="journal-kcal-input" type="number" min="0" value="${dayAct.activeCalories || ''}" placeholder="350" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800" />
+            </div>
+            <button type="button" onclick="saveJournalStepsAndCalories()" class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold py-2 rounded-xl active:scale-95 transition">עדכן</button>
+          </div>
+
+          ${dayWorkouts.length > 0 ? `
+            <div class="space-y-1.5 pt-1">
+              ${dayWorkouts.map(w => `
+                <div class="flex items-center justify-between bg-rose-50/50 border border-rose-100 rounded-2xl px-3 py-2">
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
+                    <span>${getWorkoutIcon(w.type)}</span>
+                    <span>${escapeHtml(w.type)}</span>
+                    <span class="text-slate-400 font-normal">• ${w.duration} דק׳ (${w.calories} קק״ל)</span>
+                  </div>
+                  <button type="button" onclick="deleteJournalWorkout(${w.id})" class="text-[11px] text-rose-500 font-bold">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${hasStrengthToday ? `
+            <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-2.5 text-[11px] text-emerald-900 leading-relaxed">
+              💡 <strong>טיפ אימון כוח:</strong> אחרי אימון כוח יש לעיתים אגירת נוזלים טבעית בשרירים ל-24–48 שעות — זה סימן לבניית שריר ולא לעלייה בשומן!
+            </div>
+          ` : ''}
+
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <select id="journal-workout-type" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800">
+              ${WORKOUT_TYPES.map(w => `<option value="${w.id}">${w.icon} ${w.label}</option>`).join('')}
+            </select>
+            <input id="journal-workout-duration" type="number" min="5" max="300" value="40" class="w-16 bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold text-center text-slate-800" />
+            <button type="button" onclick="addJournalWorkout()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition">+ אימון</button>
+          </div>
+        </div>
+      `;
+
+      // E) Side Effects & Notes
+      const dayLog = state.dailyLogs[selectedJournalDate] || { symptoms: [], note: '' };
+      const chipsEl = document.getElementById('journal-symptoms-chips');
+      chipsEl.innerHTML = SYMPTOMS_LIST.map(sym => {
+        const active = (dayLog.symptoms || []).includes(sym);
+        return `
+          <button type="button" onclick="toggleSymptomChip('${sym}')" class="px-3 py-1.5 rounded-2xl text-[11px] font-bold border transition active:scale-95 ${
+            active
+              ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">
+            ${sym}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('journal-day-note').value = dayLog.note || '';
+    }
+
+    // ==================== RENDER: INJECTIONS TAB ====================
+    function renderInjectionsTab() {
+      const sorted = getSortedInjections();
+      const rec = getRecommendedSite();
+
+      // Rotation Grid (2 Sites: Abdomen Right & Abdomen Left)
+      const gridEl = document.getElementById('rotation-sites-grid');
+      gridEl.innerHTML = INJECTION_SITES.map(site => {
+        const isRec = rec.id === site.id;
+        const lastUsed = sorted.find(i => i.site === site.id);
+        return `
+          <button type="button" onclick="openInjectionModal(null, '${site.id}')" class="p-4 rounded-3xl border text-right transition active:scale-95 ${
+            isRec
+              ? 'bg-indigo-50/90 border-indigo-300 ring-2 ring-indigo-200 shadow-sm'
+              : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-xl">${site.icon}</span>
+              ${isRec ? '<span class="text-[10px] font-extrabold bg-indigo-600 text-white px-2 py-0.5 rounded-full">מומלץ הבא 🎯</span>' : ''}
+            </div>
+            <p class="font-extrabold text-slate-900 text-sm mt-2">${site.label}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${lastUsed ? `אחרונה: ${formatShortDate(lastUsed.date)}` : 'טרם הוזרק'}</p>
+          </button>
+        `;
+      }).join('');
+
+      // Reminder Settings
+      document.getElementById('inj-reminder-day').value = String(state.settings.injReminderDay ?? 0);
+      document.getElementById('inj-reminder-time').value = state.settings.injReminderTime || '20:30';
+
+      // History List
+      document.getElementById('injections-count-badge').textContent = `${sorted.length} זריקות`;
+      const listEl = document.getElementById('injections-history-list');
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">עדיין לא תועדו זריקות. לחצי על הכפתור למעלה לתיעוד ראשון.</p>`;
+      } else {
+        listEl.innerHTML = sorted.map(inj => `
+          <div class="flex items-center justify-between bg-slate-50 rounded-2xl p-3 border border-slate-100">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex flex-col items-center justify-center shrink-0 leading-tight">
+                <span class="text-xs font-black">${inj.dose}</span>
+                <span class="text-[9px] font-bold">מ״ג</span>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900">${formatShortDate(inj.date)} • ${inj.time || ''}</p>
+                <p class="text-[11px] text-slate-500 truncate">${getSiteLabel(inj.site)}${inj.note ? ' — ' + escapeHtml(inj.note) : ''}</p>
+              </div>
+            </div>
+            <button type="button" onclick="deleteInjection(${inj.id})" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 px-2 py-1 rounded-xl shrink-0">מחק</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== RENDER: WEIGHT TAB & SVG CHART ====================
+    function renderWeightTab() {
+      const sortedW = getSortedWeights();
+      const sortedInjAsc = [...state.injections].sort((a, b) => a.date.localeCompare(b.date));
+
+      document.getElementById('weight-goal-input').value = state.goalWeight;
+      if (!document.getElementById('new-weight-date').value) {
+        document.getElementById('new-weight-date').value = getTodayISO();
+      }
+
+      // Delta Pill
+      const deltaPill = document.getElementById('weight-chart-delta-pill');
+      if (sortedW.length >= 2) {
+        const diff = sortedW[sortedW.length - 1].weight - sortedW[0].weight;
+        deltaPill.textContent = diff <= 0 ? `${diff.toFixed(1)} ק״ג` : `+${diff.toFixed(1)} ק״ג`;
+        deltaPill.className = `text-xs font-extrabold px-2.5 py-1 rounded-xl ${
+          diff <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+        }`;
+      } else {
+        deltaPill.textContent = '--';
+      }
+
+      // Responsive SVG Chart
+      const container = document.getElementById('weight-chart-container');
+      if (sortedW.length < 2) {
+        container.innerHTML = `<div class="h-44 flex items-center justify-center text-xs text-slate-400 text-center px-4">הוסיפי לפחות 2 שקילות כדי לראות את גרף ההתקדמות ושינויי המינון.</div>`;
+      } else {
+        const W = 340;
+        const H = 185;
+        const padL = 34;
+        const padR = 16;
+        const padT = 26;
+        const padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const weightsVals = sortedW.map(w => w.weight);
+        const minW = Math.min(...weightsVals, state.goalWeight) - 1.5;
+        const maxW = Math.max(...weightsVals) + 1.5;
+        const rangeW = Math.max(1, maxW - minW);
+
+        const getX = idx => padL + (idx / (sortedW.length - 1)) * plotW;
+        const getY = val => padT + ((maxW - val) / rangeW) * plotH;
+
+        const points = sortedW.map((item, idx) => ({
+          x: getX(idx),
+          y: getY(item.weight),
+          ...item
+        }));
+
+        const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+        // Identify dosage transitions
+        const doseChanges = [];
+        let lastDose = null;
+        sortedInjAsc.forEach(inj => {
+          if (inj.dose !== lastDose) {
+            doseChanges.push({ date: inj.date, dose: inj.dose });
+            lastDose = inj.dose;
+          }
+        });
+
+        const firstTime = new Date(sortedW[0].date + 'T12:00:00').getTime();
+        const lastTime = new Date(sortedW[sortedW.length - 1].date + 'T12:00:00').getTime();
+        const timeSpan = Math.max(1, lastTime - firstTime);
+
+        const doseMarkersSvg = doseChanges.map(dc => {
+          const t = new Date(dc.date + 'T12:00:00').getTime();
+          if (t < firstTime || t > lastTime) return '';
+          const x = padL + ((t - firstTime) / timeSpan) * plotW;
+          return `
+            <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#6366F1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6" />
+            <rect x="${(x - 16).toFixed(1)}" y="4" width="32" height="16" rx="6" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1" />
+            <text x="${x.toFixed(1)}" y="15" text-anchor="middle" font-size="8.5" font-weight="800" fill="#4F46E5">${dc.dose}</text>
+          `;
+        }).join('');
+
+        // Goal dashed line
+        const goalY = getY(state.goalWeight);
+        const goalLineSvg = (goalY >= padT && goalY <= padT + plotH)
+          ? `
+            <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W - padR}" y2="${goalY.toFixed(1)}" stroke="#10B981" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />
+            <text x="${W - padR - 2}" y="${(goalY - 3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="700" fill="#059669">יעד ${state.goalWeight}</text>
+          `
+          : '';
+
+        // Horizontal Y grid ticks (3 levels)
+        const yTicks = [maxW - 1, (maxW + minW) / 2, minW + 1];
+        const yGridSvg = yTicks.map(v => {
+          const y = getY(v);
+          return `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1" />
+            <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#94A3B8">${v.toFixed(0)}</text>
+          `;
+        }).join('');
+
+        const dotsSvg = points.map((p, i) => {
+          const showLabel = i === 0 || i === points.length - 1 || points.length <= 7;
+          return `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5" />
+            ${showLabel ? `<text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="8.5" fill="#64748B">${formatShortDate(p.date)}</text>` : ''}
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="גרף משקל">
+            <defs>
+              <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            ${yGridSvg}
+            ${doseMarkersSvg}
+            ${goalLineSvg}
+            <path d="${areaPath}" fill="url(#weightAreaGrad)" />
+            <path d="${linePath}" fill="none" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            ${dotsSvg}
+          </svg>
+        `;
+      }
+
+      // History List (Newest first)
+      const descW = [...sortedW].reverse();
+      document.getElementById('weights-count-badge').textContent = `${descW.length} שקילות`;
+      const listEl = document.getElementById('weights-history-list');
+      if (descW.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">אין שקילות מתועדות עדיין.</p>`;
+      } else {
+        listEl.innerHTML = descW.map((entry, idx) => {
+          const prev = descW[idx + 1];
+          let deltaHtml = '';
+          if (prev) {
+            const diff = entry.weight - prev.weight;
+            const sign = diff > 0 ? '+' : '';
+            const cls = diff <= 0 ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50';
+            deltaHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${cls}">${sign}${diff.toFixed(1)}</span>`;
+          }
+          return `
+            <div class="flex items-center justify-between bg-slate-50 rounded-2xl px-3.5 py-2.5 border border-slate-100">
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-black text-slate-900">${entry.weight.toFixed(1)} ק״ג</span>
+                ${deltaHtml}
+                <span class="text-[11px] text-slate-400">${formatShortDate(entry.date)}</span>
+              </div>
+              <button type="button" onclick="deleteWeight(${entry.id})" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 px-2 py-1 rounded-xl">מחק</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== RENDER: REMINDERS & SETTINGS TAB ====================
+    function renderWaterAndSettings() {
+      // Water Reminder Controls
+      document.getElementById('water-rem-enabled').checked = Boolean(state.settings.waterRemEnabled);
+      document.getElementById('water-rem-start').value = state.settings.waterRemStart || '08:00';
+      document.getElementById('water-rem-end').value = state.settings.waterRemEnd || '21:00';
+      document.getElementById('water-rem-interval').value = String(state.settings.waterRemInterval || '120');
+
+      // Apple Health Mode Buttons
+      const isReal = state.settings.shortcutMode === 'real';
+      const btnReal = document.getElementById('mode-btn-real');
+      const btnDemo = document.getElementById('mode-btn-demo');
+      if (isReal) {
+        btnReal.className = 'py-2 rounded-xl text-xs font-extrabold transition bg-white text-[#FF2D55] shadow-sm';
+        btnDemo.className = 'py-2 rounded-xl text-xs font-extrabold transition text-slate-500 hover:text-slate-700';
+      } else {
+        btnDemo.className = 'py-2 rounded-xl text-xs font-extrabold transition bg-white text-indigo-700 shadow-sm';
+        btnReal.className = 'py-2 rounded-xl text-xs font-extrabold transition text-slate-500 hover:text-slate-700';
+      }
+
+      // Metric Toggles & Shortcut Name
+      document.getElementById('health-sync-weight').checked = Boolean(state.settings.healthSyncWeight);
+      document.getElementById('health-sync-sleep').checked = Boolean(state.settings.healthSyncSleep);
+      document.getElementById('health-sync-activity').checked = Boolean(state.settings.healthSyncActivity);
+      document.getElementById('step-goal-input').value = state.stepGoal || 8000;
+      document.getElementById('shortcut-pull-name').value = state.settings.pullShortcutName || 'MounjaroPull';
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderJournal();
+      renderInjectionsTab();
+      renderWeightTab();
+      renderWaterAndSettings();
     }
 
     // ==================== INITIALIZATION ====================
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', () => {
       generateAppleTouchIcon();
       loadState();
-      const todayISO = getTodayISO();
-      selectedJournalDate = todayISO;
-      const now = new Date();
-      journalViewYear = now.getFullYear();
-      journalViewMonth = now.getMonth();
-
+      const today = getTodayISO();
+      selectedJournalDate = today;
+      const d = new Date(today + 'T12:00:00');
+      journalViewYear = d.getFullYear();
+      journalViewMonth = d.getMonth();
       renderAll();
-      checkIncomingUrlSync();
-
-      setInterval(() => {
-        if (activeTab === 'dashboard') {
-          renderDashboard();
-        }
-      }, 60000);
-    };
+    });
   </script>
 </body>
 </html>
