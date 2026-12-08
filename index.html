@@ -173,7 +173,7 @@
       <!-- ==================== TAB 1: DASHBOARD ==================== -->
       <section id="tab-dashboard" class="tab-pane active space-y-4">
 
-        <!-- Weekly Weigh-In In-App Reminder Card (Shown on Weigh-In Day from configured time until logged) -->
+        <!-- Weekly Weigh-In In-App Reminder Card -->
         <div id="dash-weight-reminder-card" class="hidden bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-4 text-white shadow-lg shadow-emerald-200/70 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -1284,7 +1284,6 @@
             }
           };
 
-          // Ensure required setting defaults
           if (typeof state.settings.weightRemEnabled === 'undefined') state.settings.weightRemEnabled = true;
           if (typeof state.settings.weightRemDay === 'undefined') state.settings.weightRemDay = 2;
           if (!state.settings.weightRemTime) state.settings.weightRemTime = '06:00';
@@ -1393,7 +1392,6 @@
       const today = getTodayISO();
       if (state.settings.weightRemDismissedDate === today) return false;
 
-      // Hide automatically if a weigh-in is already logged today
       const hasWeighedToday = state.weights.some(w => w.date === today);
       if (hasWeighedToday) return false;
 
@@ -1825,17 +1823,38 @@
       }
     }
 
-    function extractNumericValue(val) {
+    // Extract sum of all numeric values inside a string (handles multiline Shortcuts outputs like "5337\n0" or "0\n5337")
+    function extractSumOfNumbers(val) {
       if (val === null || typeof val === 'undefined') return null;
-      const cleaned = String(val).replace(/,/g, '').match(/-?\d+(\.\d+)?/);
-      if (!cleaned) return null;
-      const n = parseFloat(cleaned[0]);
-      return isNaN(n) ? null : n;
+      const matches = String(val).replace(/,/g, '').match(/-?\d+(\.\d+)?/g);
+      if (!matches || matches.length === 0) return null;
+      let total = 0;
+      let foundValid = false;
+      for (const m of matches) {
+        const n = parseFloat(m);
+        if (!isNaN(n)) {
+          total += n;
+          foundValid = true;
+        }
+      }
+      return foundValid ? total : null;
     }
 
-    function parseAndApplyHealthSyncText(rawText) {
-      if (!rawText || typeof rawText !== 'string') return false;
-      // Normalize smart quotes & newlines
+    // Extract the first positive number (ideal for Weight where multiple lines might include 0)
+    function extractFirstPositiveNumber(val) {
+      if (val === null || typeof val === 'undefined') return null;
+      const matches = String(val).replace(/,/g, '').match(/-?\d+(\.\d+)?/g);
+      if (!matches || matches.length === 0) return null;
+      for (const m of matches) {
+        const n = parseFloat(m);
+        if (!isNaN(n) && n > 0) return n;
+      }
+      const first = parseFloat(matches[0]);
+      return isNaN(first) ? null : first;
+    }
+
+    function parseHealthPayloadObject(rawText) {
+      // Normalize smart quotes and replace line breaks with spaces
       let text = rawText.trim()
         .replace(/[\u201C\u201D]/g, '"')
         .replace(/[\u2018\u2019]/g, "'")
@@ -1848,22 +1867,45 @@
 
       const startBrace = text.indexOf('{');
       const endBrace = text.lastIndexOf('}');
-      if (startBrace === -1 || endBrace === -1 || endBrace <= startBrace) return false;
-
-      let data = null;
-      try {
-        data = JSON.parse(text.slice(startBrace, endBrace + 1));
-      } catch (e) {
-        return false;
+      if (startBrace !== -1 && endBrace !== -1 && endBrace > startBrace) {
+        let candidate = text.slice(startBrace, endBrace + 1).trim();
+        // Gracefully unwrap accidental double/triple curly braces like {{...}}
+        while (candidate.startsWith('{{') && candidate.endsWith('}}')) {
+          candidate = candidate.slice(1, -1).trim();
+        }
+        try {
+          const parsed = JSON.parse(candidate);
+          if (parsed && typeof parsed === 'object') return parsed;
+        } catch (e) {
+          // Fall through to resilient regex parser below
+        }
       }
+
+      // Resilient regex fallback for steps, kcal, sleep, weight
+      const fallback = {};
+      ['steps', 'kcal', 'sleep', 'weight'].forEach(key => {
+        const rx = new RegExp(`["']?${key}["']?\\s*:\\s*["']?([^"',}]*)["']?`, 'i');
+        const match = text.match(rx);
+        if (match && match[1] !== undefined) {
+          fallback[key] = match[1].trim();
+        }
+      });
+
+      return Object.keys(fallback).length > 0 ? fallback : null;
+    }
+
+    function parseAndApplyHealthSyncText(rawText) {
+      if (!rawText || typeof rawText !== 'string') return false;
+      const data = parseHealthPayloadObject(rawText);
+      if (!data) return false;
 
       const today = getTodayISO();
       const updated = [];
 
       // Steps & Active Calories
       if (state.settings.healthSyncActivity) {
-        const stepsNum = extractNumericValue(data.steps);
-        const kcalNum = extractNumericValue(data.kcal);
+        const stepsNum = extractSumOfNumbers(data.steps);
+        const kcalNum = extractSumOfNumbers(data.kcal);
         if ((stepsNum !== null && stepsNum >= 0) || (kcalNum !== null && kcalNum >= 0)) {
           const existing = state.activityLogs[today] || { steps: 0, activeCalories: 0, workouts: [] };
           state.activityLogs[today] = {
@@ -1879,7 +1921,7 @@
 
       // Sleep (auto-detect seconds, minutes, or hours)
       if (state.settings.healthSyncSleep) {
-        let sleepNum = extractNumericValue(data.sleep);
+        let sleepNum = extractSumOfNumbers(data.sleep);
         if (sleepNum !== null && sleepNum > 0) {
           if (sleepNum > 200) {
             sleepNum = sleepNum / 3600; // seconds -> hours
@@ -1900,7 +1942,7 @@
 
       // Weight (e.g. from Zepp Life -> Apple Health)
       if (state.settings.healthSyncWeight) {
-        const weightNum = extractNumericValue(data.weight);
+        const weightNum = extractFirstPositiveNumber(data.weight);
         if (weightNum !== null && weightNum >= 25 && weightNum <= 300) {
           upsertWeight(today, weightNum);
           updated.push(`${(Math.round(weightNum * 10) / 10).toFixed(1)} ק״ג`);
