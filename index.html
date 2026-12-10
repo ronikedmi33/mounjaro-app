@@ -151,20 +151,26 @@
     </div>
 
     <!-- Sticky App Header -->
-    <header class="sticky top-0 z-30 bg-[#F5F7FB]/90 backdrop-blur-md px-5 pb-3 safe-top border-b border-slate-200/60 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#6366F1] to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 text-lg font-extrabold">
+    <header class="sticky top-0 z-30 bg-[#F5F7FB]/90 backdrop-blur-md px-5 pb-3 safe-top border-b border-slate-200/60 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#6366F1] to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 text-lg font-extrabold shrink-0">
           M
         </div>
-        <div>
-          <h1 class="text-base font-extrabold text-slate-900 leading-tight">מעקב מונג׳רו</h1>
-          <p id="header-date-str" class="text-[11px] text-slate-500 font-medium"></p>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold text-slate-900 leading-tight truncate">מעקב מונג׳רו</h1>
+          <p id="header-date-str" class="text-[11px] text-slate-500 font-medium truncate"></p>
         </div>
       </div>
-      <button type="button" onclick="openInjectionModal()" class="bg-[#6366F1] hover:bg-indigo-600 text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-sm shadow-indigo-200 active:scale-95 transition flex items-center gap-1.5">
-        <span>+</span>
-        <span>זריקה</span>
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openDoctorReportModal()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 text-xs font-bold px-3 py-2 rounded-2xl shadow-sm active:scale-95 transition flex items-center gap-1">
+          <span>📄</span>
+          <span>דוח</span>
+        </button>
+        <button type="button" onclick="openInjectionModal()" class="bg-[#6366F1] hover:bg-indigo-600 text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-sm shadow-indigo-200 active:scale-95 transition flex items-center gap-1">
+          <span>+</span>
+          <span>זריקה</span>
+        </button>
+      </div>
     </header>
 
     <!-- Main Scrollable Content -->
@@ -230,6 +236,34 @@
           </div>
         </div>
 
+        <!-- Pen Inventory & Prescription Alert Strip -->
+        <div id="dash-pen-card" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div id="dash-pen-icon" class="w-9 h-9 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base shrink-0">🖊️</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-extrabold text-slate-900 text-xs">מלאי עט מונג׳רו נוכחי</h3>
+                  <span id="dash-pen-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">4/4 מנות</span>
+                </div>
+                <p id="dash-pen-sub" class="text-[11px] text-slate-500 mt-0.5">נותרו 4 מנות בעט הנוכחי</p>
+              </div>
+            </div>
+            <button type="button" onclick="switchTab('injections')" class="text-[11px] font-bold text-slate-500 hover:text-indigo-600 bg-slate-100 px-2.5 py-1.5 rounded-xl shrink-0">
+              עדכן
+            </button>
+          </div>
+          <!-- 4-Dose Visual Segments -->
+          <div id="dash-pen-dots" class="grid grid-cols-4 gap-1.5"></div>
+          <!-- Low Pen Prescription Reminder CTA (Shown when <= 1 dose left) -->
+          <div id="dash-pen-low-alert" class="hidden pt-1 flex items-center justify-between gap-2 border-t border-amber-100">
+            <span class="text-[11px] font-bold text-amber-800">⚠️ זמן לבקש מרשם חדש מקופ״ח</span>
+            <button type="button" onclick="addPrescriptionReminderToGoogleCalendar()" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl active:scale-95 transition shrink-0">
+              📅 תזכורת ביומן
+            </button>
+          </div>
+        </div>
+
         <!-- Weight Summary Card -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
           <div class="flex items-center justify-between">
@@ -272,6 +306,37 @@
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
               <div id="dash-goal-bar" class="h-full bg-gradient-to-l from-[#10B981] to-teal-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- Daily Light Check-in Card (Protein Meals & Supplements) -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">✨</div>
+              <div>
+                <h2 class="font-bold text-slate-900 text-sm">צ׳ק-אין יומי קליל</h2>
+                <p class="text-[10px] text-slate-400">סימון מהיר בלי ספירת קלוריות</p>
+              </div>
+            </div>
+            <button type="button" onclick="openSupplementsModal()" class="text-[11px] font-bold text-slate-500 hover:text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">
+              ערוך תוספים
+            </button>
+          </div>
+
+          <!-- 3-Meal Protein Check -->
+          <div class="bg-slate-50/80 rounded-2xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-700">🥚 מנת חלבון בארוחות היום:</span>
+              <span id="dash-protein-count" class="text-[10px] font-extrabold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full">0/3 ארוחות</span>
+            </div>
+            <div id="dash-protein-pills" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
+
+          <!-- Daily Supplements / Vitamins Check -->
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-extrabold text-slate-700 block px-0.5">💊 תוספים וויטמינים להיום:</span>
+            <div id="dash-supplements-pills" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
@@ -330,21 +395,21 @@
             </button>
           </div>
 
-          <!-- Daily Steps Progress -->
+          <!-- Steps Progress Bar -->
           <div>
             <div class="flex items-baseline justify-between mb-1.5">
               <div class="flex items-baseline gap-1.5">
                 <span id="dash-activity-steps" class="text-2xl font-extrabold text-slate-900">0</span>
-                <span class="text-xs text-slate-500 font-medium">/ <span id="dash-activity-step-goal">8,000</span> צעדים</span>
+                <span class="text-xs text-slate-400">/ <span id="dash-activity-step-goal">8,000</span> צעדים</span>
               </div>
-              <span id="dash-activity-step-pct" class="text-xs font-extrabold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-xl">0%</span>
+              <span id="dash-activity-step-pct" class="text-xs font-extrabold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">0%</span>
             </div>
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
               <div id="dash-activity-step-bar" class="h-full bg-gradient-to-l from-[#FF2D55] to-orange-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
           </div>
 
-          <!-- Active Calories & Today's Workout -->
+          <!-- Active Calories & Weekly / Latest Workout -->
           <div class="grid grid-cols-2 gap-2 pt-0.5">
             <div class="bg-slate-50 rounded-2xl p-2.5 flex items-center gap-2">
               <span class="text-base">🔥</span>
@@ -353,13 +418,13 @@
                 <p id="dash-activity-calories" class="text-xs font-extrabold text-slate-900 truncate">0 קק״ל</p>
               </div>
             </div>
-            <div class="bg-slate-50 rounded-2xl p-2.5 flex items-center gap-2">
-              <span class="text-base">🏋️‍♀️</span>
+            <button type="button" onclick="openDateInJournal(getTodayISO())" class="bg-slate-50 hover:bg-rose-50/60 rounded-2xl p-2.5 flex items-center gap-2 text-right transition active:scale-95">
+              <span id="dash-activity-workout-icon" class="text-base">🏋️‍♀️</span>
               <div class="min-w-0">
-                <p class="text-[10px] text-slate-400">אימון היום</p>
-                <p id="dash-activity-workout" class="text-xs font-extrabold text-slate-900 truncate">יום מנוחה</p>
+                <p id="dash-activity-workout-label" class="text-[10px] text-slate-400">האימון השבועי</p>
+                <p id="dash-activity-workout" class="text-xs font-extrabold text-slate-900 truncate">טרם תועד השבוע</p>
               </div>
-            </div>
+            </button>
           </div>
 
           <!-- Contextual Insight -->
@@ -367,6 +432,21 @@
             <span class="text-sm shrink-0">💪</span>
             <span id="dash-activity-insight-text"></span>
           </div>
+        </div>
+
+        <!-- Smart Pattern Insights Card -->
+        <div id="dash-smart-insights-card" class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-3xl p-4 text-white shadow-md space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-white/15 flex items-center justify-center text-sm">🧠</span>
+              <div>
+                <h3 class="font-extrabold text-xs">תובנות ודפוסים אישיים</h3>
+                <p class="text-[10px] text-indigo-200">מבוסס על הנתונים שכבר נאספים אצלך</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold bg-white/10 text-indigo-100 px-2 py-0.5 rounded-full">חכם</span>
+          </div>
+          <div id="dash-smart-insights-list" class="space-y-2"></div>
         </div>
 
         <!-- Apple Health Shortcuts Quick Sync Card (Pull Only) -->
@@ -523,6 +603,38 @@
           </button>
         </div>
 
+        <!-- Pen Inventory & Prescription Manager Card -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🖊️</span>
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">ניהול מלאי עטים ומרשם</h3>
+                <p class="text-[11px] text-slate-400">כל עט מונג׳רו מכיל 4 מנות שבועיות</p>
+              </div>
+            </div>
+            <span id="inj-pen-pill" class="text-xs font-extrabold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-xl">4 נותרו</span>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">מנות שנותרו בעט הפתוח:</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="adjustPenRemaining(-1)" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold active:scale-95 transition">-</button>
+              <span id="inj-pen-remaining-num" class="text-base font-black text-indigo-700 w-6 text-center">4</span>
+              <button type="button" onclick="adjustPenRemaining(1)" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold active:scale-95 transition">+</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="startFreshPen()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
+              🆕 פתחתי עט חדש (4)
+            </button>
+            <button type="button" onclick="addPrescriptionReminderToGoogleCalendar()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/70 font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
+              📅 תזכורת מרשם ביומן
+            </button>
+          </div>
+        </div>
+
         <!-- Weekly Reminder Settings + Google Calendar -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
           <div class="flex items-center gap-2">
@@ -672,6 +784,33 @@
             <!-- Rendered by JS -->
           </div>
         </div>
+
+        <!-- Non-Scale Victories (NSV) & Monthly Measurements Card -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-purple-100 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">✨</span>
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">ניצחונות שלא על המשקל והיקפים</h3>
+                <p class="text-[11px] text-slate-400">שינויים בבגדים, באנרגיה או בהיקף מותניים החודשי</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick NSV Presets -->
+          <div id="nsv-presets-row" class="flex flex-wrap gap-1.5"></div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <input id="nsv-text-input" type="text" placeholder="למשל: הג׳ינס נסגר בקלות!" class="col-span-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <input id="nsv-waist-input" type="number" step="0.5" min="40" max="200" placeholder="מותניים (ס״מ)" class="bg-slate-50 border border-slate-200 rounded-2xl px-2.5 py-2 text-xs font-bold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          </div>
+
+          <button type="button" onclick="addNsvEntry()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
+            + שמור ניצחון / מדידה
+          </button>
+
+          <div id="nsv-history-list" class="space-y-2 pt-1"></div>
+        </div>
       </section>
 
       <!-- ==================== TAB 5: REMINDERS & SETTINGS ==================== -->
@@ -802,7 +941,11 @@
 
         <!-- Data Management (Backup, Restore & Reset) -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-2.5">
-          <h3 class="font-bold text-slate-900 text-sm">ניהול נתונים וגיבוי</h3>
+          <h3 class="font-bold text-slate-900 text-sm">דוח רפואי וניהול נתונים</h3>
+          <button type="button" onclick="openDoctorReportModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span>📄</span>
+            <span>הפק דוח מסכם לרופא / דיאטנית</span>
+          </button>
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" onclick="copyBackupData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
               📋 העתק גיבוי
@@ -879,25 +1022,25 @@
           <input id="modal-inj-note" type="text" placeholder="למשל: הזרקה קלה, בלי כאב" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-xs text-slate-800" />
         </div>
 
-        <button type="button" onclick="saveNewInjection()" class="w-full bg-[#6366F1] hover:bg-indigo-600 text-white font-extrabold text-sm py-3 rounded-2xl shadow-md active:scale-95 transition">
+        <button type="button" onclick="saveNewInjection()" class="w-full bg-[#6366F1] hover:bg-indigo-600 text-white font-extrabold text-sm py-3 rounded-2xl shadow-md shadow-indigo-200 active:scale-95 transition">
           שמור זריקה
         </button>
       </div>
     </div>
 
-    <!-- ==================== MODAL: PASTE HEALTH DATA ==================== -->
+    <!-- ==================== MODAL: PASTE APPLE HEALTH DATA ==================== -->
     <div id="paste-health-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-900">קליטת נתונים מ-Apple Health 📋</h3>
-          <button type="button" onclick="closeModal('paste-health-modal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-xs">✕</button>
+          <h3 class="text-base font-extrabold text-slate-900">קליטת נתונים מ-Apple Health 📋</h3>
+          <button type="button" onclick="closeModal('paste-health-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
         </div>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          לחצי בתוך התיבה למטה ⬅️ <strong>Paste (הדבק)</strong> ⬅️ ולחצי על ייבוא:
+        <p class="text-xs text-slate-500 leading-relaxed">
+          לחצי בתיבה למטה ובחרי <strong>הדבק (Paste)</strong> כדי להזין את הנתונים שהועתקו על ידי קיצור הדרך <code class="bg-slate-100 px-1 rounded">MounjaroPull</code>:
         </p>
-        <textarea id="paste-health-input" rows="3" dir="ltr" placeholder='MOUNJARO_SYNC:{"steps":"8420","kcal":"390","sleep":"7.5","weight":"75.4"}' class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
-        <button type="button" onclick="submitManualHealthPaste()" class="w-full bg-[#FF2D55] hover:bg-rose-600 text-white font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-          ייבא נתונים לאפליקציה ❤️
+        <textarea id="paste-health-input" rows="3" dir="ltr" placeholder='MOUNJARO_SYNC:{"steps":"8420","kcal":"390","sleep":"7.5","weight":"75.9"}' class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-mono text-left text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        <button type="button" onclick="submitManualHealthPaste()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs py-3 rounded-2xl active:scale-95 transition">
+          עדכן נתונים באפליקציה
         </button>
       </div>
     </div>
@@ -906,16 +1049,56 @@
     <div id="restore-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-900">שחזור נתונים מגיבוי 📥</h3>
-          <button type="button" onclick="closeModal('restore-modal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-xs">✕</button>
+          <h3 class="text-base font-extrabold text-slate-900">שחזור נתונים מגיבוי 📥</h3>
+          <button type="button" onclick="closeModal('restore-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
         </div>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          הדביקי כאן את גיבוי ה-JSON שהעתקת בעבר:
+        <p class="text-xs text-slate-500 leading-relaxed">
+          הדביקי כאן את קוד הגיבוי (JSON) ששמרת בעבר בפתקים (Notes):
         </p>
-        <textarea id="restore-backup-input" rows="4" dir="ltr" placeholder='{"injections":[...],"weights":[...]}' class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        <button type="button" onclick="confirmRestoreBackup()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs py-2.5 rounded-2xl active:scale-95 transition">
+        <textarea id="restore-backup-input" rows="4" dir="ltr" placeholder='{"injections":[...],"weights":[...]}' class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-mono text-left text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <button type="button" onclick="confirmRestoreBackup()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs py-3 rounded-2xl active:scale-95 transition">
           שחזר נתונים
         </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: DOCTOR / DIETITIAN REPORT ==================== -->
+    <div id="doctor-report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[88vh] flex flex-col">
+        <div class="flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📄</span>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">דוח מסכם לביקורת</h3>
+              <p class="text-[11px] text-slate-400">מוכן להצגה לרופא/ה או להעתקה לוואטסאפ</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal('doctor-report-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+        </div>
+
+        <div id="doctor-report-body" class="flex-1 overflow-y-auto space-y-2.5 pr-0.5 text-xs">
+          <!-- Rendered by JS -->
+        </div>
+
+        <button type="button" onclick="copyDoctorReportText()" class="w-full shrink-0 bg-[#6366F1] hover:bg-indigo-600 text-white font-extrabold text-xs py-3 rounded-2xl shadow-md active:scale-95 transition flex items-center justify-center gap-1.5">
+          <span>📋</span>
+          <span>העתק דוח מלא לשליחה בוואטסאפ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CUSTOMIZE SUPPLEMENTS ==================== -->
+    <div id="supplements-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900">התוספים והויטמינים שלי 💊</h3>
+          <button type="button" onclick="closeModal('supplements-modal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-xs">✕</button>
+        </div>
+        <div id="supplements-edit-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+        <div class="flex items-center gap-2 pt-1">
+          <input id="new-supplement-input" type="text" placeholder="שם תוסף (למשל: אלקטרוליטים)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800" />
+          <button type="button" onclick="addCustomSupplement()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl active:scale-95 transition">+ הוסף</button>
+        </div>
       </div>
     </div>
 
@@ -972,6 +1155,42 @@
       { id: 'יוגה', label: 'יוגה', icon: '🪷', kcalPerMin: 3.0 },
       { id: 'אופניים', label: 'אופניים', icon: '🚴‍♀️', kcalPerMin: 7.0 },
       { id: 'שחייה', label: 'שחייה', icon: '🏊‍♀️', kcalPerMin: 7.5 }
+    ];
+
+    const WORKOUT_NAME_MAP = {
+      'traditional strength training': 'אימון כוח',
+      'functional strength training': 'אימון כוח',
+      'strength training': 'אימון כוח',
+      'core training': 'אימון כוח',
+      'walking': 'הליכה',
+      'indoor walk': 'הליכה',
+      'outdoor walk': 'הליכה',
+      'pilates': 'פילאטיס',
+      'running': 'ריצה',
+      'indoor run': 'ריצה',
+      'outdoor run': 'ריצה',
+      'yoga': 'יוגה',
+      'cycling': 'אופניים',
+      'indoor cycle': 'אופניים',
+      'outdoor cycle': 'אופניים',
+      'swimming': 'שחייה',
+      'hiit': 'אימון כוח',
+      'high intensity interval training': 'אימון כוח'
+    };
+
+    const DEFAULT_SUPPLEMENTS = ['ויטמין D', 'B12', 'מגנזיום'];
+
+    const PROTEIN_MEALS = [
+      { id: 'breakfast', label: 'בוקר' },
+      { id: 'lunch', label: 'צהריים' },
+      { id: 'dinner', label: 'ערב' }
+    ];
+
+    const NSV_PRESETS = [
+      'בגד יושב משוחרר יותר 👗',
+      'עלייה באנרגיה ⚡',
+      'פחות חשקים למתוק 🥗',
+      'שינה עמוקה וטובה 😴'
     ];
 
     const HEBREW_MONTHS = [
@@ -1239,6 +1458,18 @@
         },
         stepGoal: 8000,
         goalWeight: 68.0,
+        penRemaining: 2,
+        supplementsList: [...DEFAULT_SUPPLEMENTS],
+        supplementLogs: {
+          [today]: ['ויטמין D', 'B12']
+        },
+        proteinLogs: {
+          [today]: { breakfast: true, lunch: true, dinner: false }
+        },
+        nsvLogs: [
+          { id: 401, date: inj5, text: 'הג׳ינס הישן נסגר בלי מאמץ 👗', waistCm: null },
+          { id: 402, date: today, text: 'הרבה יותר אנרגיה בבוקר ⚡', waistCm: 86 }
+        ],
         settings: {
           injReminderDay: lastInjDateObj.getDay(),
           injReminderTime: '20:30',
@@ -1278,11 +1509,20 @@
             dailyLogs: parsed.dailyLogs || {},
             sleepLogs: parsed.sleepLogs || {},
             activityLogs: parsed.activityLogs || {},
+            supplementsList: Array.isArray(parsed.supplementsList) ? parsed.supplementsList : [...DEFAULT_SUPPLEMENTS],
+            supplementLogs: parsed.supplementLogs || {},
+            proteinLogs: parsed.proteinLogs || {},
+            nsvLogs: Array.isArray(parsed.nsvLogs) ? parsed.nsvLogs : [],
             settings: {
               ...defaults.settings,
               ...(parsed.settings || {})
             }
           };
+
+          if (typeof state.penRemaining !== 'number' || state.penRemaining < 0 || state.penRemaining > 4) {
+            const mod = state.injections.length % 4;
+            state.penRemaining = mod === 0 ? 4 : (4 - mod);
+          }
 
           if (typeof state.settings.weightRemEnabled === 'undefined') state.settings.weightRemEnabled = true;
           if (typeof state.settings.weightRemDay === 'undefined') state.settings.weightRemDay = 2;
@@ -1588,6 +1828,11 @@
         note
       });
 
+      // Decrement remaining doses in current pen (auto-wraps to 4 if starting next pen)
+      if (typeof state.penRemaining === 'number') {
+        state.penRemaining = state.penRemaining > 1 ? state.penRemaining - 1 : 4;
+      }
+
       const d = new Date(date + 'T12:00:00');
       state.settings.injReminderDay = d.getDay();
       state.settings.injReminderTime = time;
@@ -1595,7 +1840,11 @@
       saveState();
       closeModal('injection-modal');
       renderAll();
-      showBanner('הזריקה תועדה בהצלחה!', `${modalSelectedDose} מ״ג ב${getSiteLabel(modalSelectedSite)} (${formatShortDate(date)})`, '💉', 'bg-indigo-100 text-indigo-700');
+      if (state.penRemaining === 1) {
+        showBanner('הזריקה תועדה • נותרה מנה 1 בעט! 🖊️', 'מומלץ להזמין מרשם חדש מקופת החולים השבוע.', '🖊️', 'bg-amber-100 text-amber-800');
+      } else {
+        showBanner('הזריקה תועדה בהצלחה!', `${modalSelectedDose} מ״ג ב${getSiteLabel(modalSelectedSite)} (${formatShortDate(date)})`, '💉', 'bg-indigo-100 text-indigo-700');
+      }
     }
 
     function deleteInjection(id) {
@@ -1630,6 +1879,344 @@
         'bg-indigo-100 text-indigo-700'
       );
       openExternalCalendarUrl(url);
+    }
+
+    // ==================== PEN INVENTORY & PRESCRIPTION LOGIC ====================
+    function adjustPenRemaining(delta) {
+      const cur = typeof state.penRemaining === 'number' ? state.penRemaining : 4;
+      state.penRemaining = Math.min(4, Math.max(0, cur + delta));
+      saveState();
+      renderAll();
+    }
+
+    function startFreshPen() {
+      state.penRemaining = 4;
+      saveState();
+      renderAll();
+      showBanner('עט חדש הוגדר! 🖊️', 'המונה אופס ל-4 מנות זמינות בעט החדש.', '🖊️', 'bg-indigo-100 text-indigo-700');
+    }
+
+    function addPrescriptionReminderToGoogleCalendar() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const y = tomorrow.getFullYear();
+      const m = String(tomorrow.getMonth() + 1).padStart(2, '0');
+      const d = String(tomorrow.getDate()).padStart(2, '0');
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: '🖊️ הזמנת מרשם מונג׳רו מקופת חולים',
+        dates: `${y}${m}${d}T090000/${y}${m}${d}T093000`,
+        details: 'נותרה מנה אחת אחרונה בעט הנוכחי — זמן לבקש חידוש מרשם מונג׳רו ולוודא זמינות בבית המרקחת.'
+      });
+      showBanner('פותח תזכורת מרשם ביומן 📅', 'רק ללחוץ "שמור" ב-Google Calendar!', '📅', 'bg-amber-100 text-amber-800');
+      openExternalCalendarUrl(`https://calendar.google.com/calendar/render?${params.toString()}`);
+    }
+
+    // ==================== DAILY CHECK-IN (PROTEIN & SUPPLEMENTS) ====================
+    function toggleProteinMeal(mealId) {
+      const today = getTodayISO();
+      if (!state.proteinLogs[today]) {
+        state.proteinLogs[today] = { breakfast: false, lunch: false, dinner: false };
+      }
+      state.proteinLogs[today][mealId] = !state.proteinLogs[today][mealId];
+      saveState();
+      renderDashboard();
+    }
+
+    function toggleDailySupplement(name) {
+      const today = getTodayISO();
+      if (!Array.isArray(state.supplementLogs[today])) {
+        state.supplementLogs[today] = [];
+      }
+      const idx = state.supplementLogs[today].indexOf(name);
+      if (idx === -1) {
+        state.supplementLogs[today].push(name);
+      } else {
+        state.supplementLogs[today].splice(idx, 1);
+      }
+      saveState();
+      renderDashboard();
+    }
+
+    function openSupplementsModal() {
+      renderSupplementsEditList();
+      openModal('supplements-modal');
+    }
+
+    function renderSupplementsEditList() {
+      const list = state.supplementsList || [];
+      const el = document.getElementById('supplements-edit-list');
+      if (!el) return;
+      if (list.length === 0) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">אין תוספים ברשימה עדיין.</p>`;
+        return;
+      }
+      el.innerHTML = list.map((item, idx) => `
+        <div class="flex items-center justify-between bg-slate-50 rounded-2xl px-3 py-2 border border-slate-100">
+          <span class="text-xs font-bold text-slate-800">💊 ${escapeHtml(item)}</span>
+          <button type="button" onclick="removeCustomSupplement(${idx})" class="text-[11px] font-bold text-rose-500 px-2 py-0.5">הסר</button>
+        </div>
+      `).join('');
+    }
+
+    function addCustomSupplement() {
+      const inp = document.getElementById('new-supplement-input');
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      if (!Array.isArray(state.supplementsList)) state.supplementsList = [];
+      if (!state.supplementsList.includes(val)) {
+        state.supplementsList.push(val);
+        saveState();
+      }
+      inp.value = '';
+      renderSupplementsEditList();
+      renderDashboard();
+    }
+
+    function removeCustomSupplement(idx) {
+      if (!Array.isArray(state.supplementsList)) return;
+      state.supplementsList.splice(idx, 1);
+      saveState();
+      renderSupplementsEditList();
+      renderDashboard();
+    }
+
+    // ==================== NON-SCALE VICTORIES & MEASUREMENTS ====================
+    function applyNsvPreset(text) {
+      const inp = document.getElementById('nsv-text-input');
+      if (inp) {
+        inp.value = text;
+        inp.focus();
+      }
+    }
+
+    function addNsvEntry() {
+      const text = (document.getElementById('nsv-text-input').value || '').trim();
+      const waistRaw = parseFloat(document.getElementById('nsv-waist-input').value);
+      const waistCm = (!isNaN(waistRaw) && waistRaw >= 40 && waistRaw <= 200) ? Math.round(waistRaw * 10) / 10 : null;
+
+      if (!text && waistCm === null) {
+        showBanner('חסר תוכן', 'כתבי ניצחון קטן או הזיני היקף מותניים בס״מ.', '⚠️', 'bg-amber-100 text-amber-700');
+        return;
+      }
+
+      if (!Array.isArray(state.nsvLogs)) state.nsvLogs = [];
+      state.nsvLogs.unshift({
+        id: Date.now(),
+        date: getTodayISO(),
+        text: text || `מדידת היקף מותניים: ${waistCm} ס״מ`,
+        waistCm
+      });
+      document.getElementById('nsv-text-input').value = '';
+      document.getElementById('nsv-waist-input').value = '';
+      saveState();
+      renderWeightTab();
+      showBanner('נשמר בהצלחה! ✨', 'כל התקדמות שלא נמדדת רק במספר על המשקל שווה זהב.', '✨', 'bg-purple-100 text-purple-700');
+    }
+
+    function deleteNsvEntry(id) {
+      state.nsvLogs = (state.nsvLogs || []).filter(item => item.id !== id);
+      saveState();
+      renderWeightTab();
+    }
+
+    // ==================== SMART PATTERN INSIGHTS ENGINE ====================
+    function computeSmartInsights() {
+      const insights = [];
+      const sortedInj = getSortedInjections();
+      const sortedW = getSortedWeights();
+      const today = getTodayISO();
+
+      // 1. Post-injection sleep & steps pattern (48h after injection vs other days)
+      if (sortedInj.length > 0 && Object.keys(state.sleepLogs).length >= 3) {
+        const postInjDates = new Set();
+        sortedInj.forEach(inj => {
+          postInjDates.add(inj.date);
+          postInjDates.add(offsetDateISO(inj.date, 1));
+        });
+        const postSleep = [];
+        const otherSleep = [];
+        Object.entries(state.sleepLogs).forEach(([d, log]) => {
+          if (log && typeof log.hours === 'number') {
+            if (postInjDates.has(d)) postSleep.push(log.hours);
+            else otherSleep.push(log.hours);
+          }
+        });
+        if (postSleep.length > 0 && otherSleep.length > 0) {
+          const avgPost = postSleep.reduce((a, b) => a + b, 0) / postSleep.length;
+          const avgOther = otherSleep.reduce((a, b) => a + b, 0) / otherSleep.length;
+          const diff = avgPost - avgOther;
+          if (Math.abs(diff) >= 0.4) {
+            insights.push(
+              diff < 0
+                ? `ביומיים שאחרי הזריקה השינה שלך קצרה ב-${Math.abs(diff).toFixed(1)} שע׳ בממוצע (${avgPost.toFixed(1)} לעומת ${avgOther.toFixed(1)} שע׳) — כדאי להקדים שינה ביום הזריקה.`
+                : `ביומיים שאחרי הזריקה את ישנה טוב יותר ב-+${diff.toFixed(1)} שע׳ בממוצע (${avgPost.toFixed(1)} שע׳).`
+            );
+          }
+        }
+      }
+
+      // 2. Strength workout within last 48h water-retention reassurance
+      const recentDates = [today, offsetDateISO(today, -1)];
+      const hadStrengthRecently = recentDates.some(d => {
+        const act = state.activityLogs[d];
+        return act && Array.isArray(act.workouts) && act.workouts.some(w => w.type === 'אימון כוח');
+      });
+      if (hadStrengthRecently) {
+        insights.push('ביצעת אימון כוח ב-48 השעות האחרונות — אם המשקל עומד או עולה ב-0.2–0.5 ק״ג, זו אגירת נוזלים טבעית של שריר ולא שומן.');
+      }
+
+      // 3. Dosage performance insight
+      if (sortedW.length >= 3 && sortedInj.length >= 2) {
+        const firstW = sortedW[0].weight;
+        const lastW = sortedW[sortedW.length - 1].weight;
+        const totalLoss = firstW - lastW;
+        if (totalLoss > 0.5) {
+          const currentDose = sortedInj[0].dose;
+          insights.push(`עד כה ירדת ${totalLoss.toFixed(1)} ק״ג (${((totalLoss / firstW) * 100).toFixed(1)}% ממשקל ההתחלה) על מינון נוכחי של ${currentDose} מ״ג.`);
+        }
+      }
+
+      // 4. Protein & consistency fallback insight
+      const todayProt = state.proteinLogs[today];
+      const protDone = todayProt ? Object.values(todayProt).filter(Boolean).length : 0;
+      if (insights.length < 2) {
+        insights.push(
+          protDone >= 2
+            ? `היום סימנת כבר ${protDone}/3 ארוחות חלבון — שמירה על חלבון מגנה על מסת השריר ומפחיתה נשנושים בערב.`
+            : 'טיפ יומי: שילוב מנת חלבון בכל אחת מ-3 הארוחות העיקריות מחזק את תחושת השובע של מונג׳רו ושומר על האנרגיה.'
+        );
+      }
+
+      return insights.slice(0, 3);
+    }
+
+    // ==================== DOCTOR / DIETITIAN SUMMARY REPORT ====================
+    function buildDoctorReportData() {
+      const sortedInj = getSortedInjections();
+      const sortedW = getSortedWeights();
+      const today = getTodayISO();
+
+      const startW = sortedW.length > 0 ? sortedW[0].weight : null;
+      const currW = sortedW.length > 0 ? sortedW[sortedW.length - 1].weight : null;
+      const lossKg = (startW !== null && currW !== null) ? (startW - currW) : 0;
+      const lossPct = (startW && startW > 0) ? (lossKg / startW) * 100 : 0;
+
+      // Dosage history summary
+      const doseCounts = {};
+      sortedInj.forEach(i => {
+        doseCounts[i.dose] = (doseCounts[i.dose] || 0) + 1;
+      });
+      const doseSummaryStr = Object.entries(doseCounts)
+        .map(([dose, cnt]) => `${dose} מ״ג (${cnt} זריקות)`)
+        .join(' • ') || 'טרם תועדו זריקות';
+
+      // Top side effects
+      const symCounts = {};
+      Object.values(state.dailyLogs || {}).forEach(log => {
+        (log.symptoms || []).forEach(s => {
+          if (s !== 'הרגשה מצוינת') symCounts[s] = (symCounts[s] || 0) + 1;
+        });
+      });
+      const topSymptoms = Object.entries(symCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([s, c]) => `${s} (${c} ימים)`);
+
+      // Sleep & steps averages (last 14 days)
+      const last14 = [];
+      for (let i = 0; i < 14; i++) last14.push(offsetDateISO(today, -i));
+      const sleepVals = last14.map(d => state.sleepLogs[d]?.hours).filter(v => typeof v === 'number');
+      const avgSleep = sleepVals.length ? (sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length).toFixed(1) : '--';
+
+      const stepVals = last14.map(d => state.activityLogs[d]?.steps).filter(v => typeof v === 'number' && v > 0);
+      const avgSteps = stepVals.length ? Math.round(stepVals.reduce((a, b) => a + b, 0) / stepVals.length).toLocaleString('he-IL') : '--';
+
+      let workouts14 = 0;
+      last14.forEach(d => {
+        workouts14 += (state.activityLogs[d]?.workouts || []).length;
+      });
+
+      return {
+        todayStr: formatHebrewFullDate(today),
+        totalInjections: sortedInj.length,
+        currentDose: sortedInj.length > 0 ? `${sortedInj[0].dose} מ״ג` : '--',
+        doseSummaryStr,
+        startW: startW !== null ? `${startW.toFixed(1)} ק״ג` : '--',
+        currW: currW !== null ? `${currW.toFixed(1)} ק״ג` : '--',
+        lossStr: startW !== null ? `${lossKg >= 0 ? '-' : '+'}${Math.abs(lossKg).toFixed(1)} ק״ג (${Math.abs(lossPct).toFixed(1)}%)` : '--',
+        goalW: `${state.goalWeight} ק״ג`,
+        topSymptomsStr: topSymptoms.length ? topSymptoms.join(', ') : 'ללא תופעות לוואי חריגות',
+        avgSleep,
+        avgSteps,
+        workoutsPerWeek: (workouts14 / 2).toFixed(1)
+      };
+    }
+
+    function openDoctorReportModal() {
+      const r = buildDoctorReportData();
+      document.getElementById('doctor-report-body').innerHTML = `
+        <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-3 space-y-1">
+          <p class="text-[11px] font-bold text-indigo-700">${r.todayStr}</p>
+          <p class="text-xs font-extrabold text-slate-900">סה״כ זריקות: ${r.totalInjections} • מינון נוכחי: ${r.currentDose}</p>
+          <p class="text-[11px] text-slate-600">${r.doseSummaryStr}</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-50 rounded-2xl p-2.5 text-center border border-slate-100">
+            <p class="text-[10px] text-slate-400">התחלה</p>
+            <p class="font-extrabold text-slate-900 mt-0.5">${r.startW}</p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-2.5 text-center border border-slate-100">
+            <p class="text-[10px] text-slate-400">נוכחי</p>
+            <p class="font-extrabold text-slate-900 mt-0.5">${r.currW}</p>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-2.5 text-center border border-emerald-100">
+            <p class="text-[10px] text-emerald-700">שינוי מצטבר</p>
+            <p class="font-extrabold text-emerald-700 mt-0.5">${r.lossStr}</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 border border-slate-100">
+          <p class="font-extrabold text-slate-800">מדדי אורח חיים (ממוצע שבועיים אחרונים):</p>
+          <p class="text-slate-600">🌙 שינה ממוצעת: <strong>${r.avgSleep} שעות</strong></p>
+          <p class="text-slate-600">👟 צעדים ביום: <strong>${r.avgSteps}</strong> • 🏋️‍♀️ אימונים: <strong>${r.workoutsPerWeek} בשבוע</strong></p>
+        </div>
+
+        <div class="bg-amber-50/70 rounded-2xl p-3 space-y-1 border border-amber-100">
+          <p class="font-extrabold text-amber-900">תופעות לוואי שתועדו:</p>
+          <p class="text-amber-800">${escapeHtml(r.topSymptomsStr)}</p>
+        </div>
+      `;
+      openModal('doctor-report-modal');
+    }
+
+    function copyDoctorReportText() {
+      const r = buildDoctorReportData();
+      const text = [
+        `📋 *סיכום מעקב טיפול מונג׳רו* (${r.todayStr})`,
+        `• סה״כ זריקות: ${r.totalInjections} | מינון נוכחי: ${r.currentDose}`,
+        `• פירוט מינונים: ${r.doseSummaryStr}`,
+        `• משקל התחלתי: ${r.startW} | נוכחי: ${r.currW} | יעד: ${r.goalW}`,
+        `• ירידה מצטברת: ${r.lossStr}`,
+        `• ממוצע שינה (14 יום): ${r.avgSleep} שע׳ | צעדים: ${r.avgSteps} | אימונים: ${r.workoutsPerWeek}/שבוע`,
+        `• תופעות לוואי: ${r.topSymptomsStr}`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      if (ok) {
+        showBanner('הדוח הועתק ללוח! 📋', 'אפשר להדביק ולשלוח ישירות בוואטסאפ לרופא/ה או לדיאטנית.', '📄', 'bg-indigo-100 text-indigo-700');
+      }
     }
 
     // ==================== WEIGHT LOGIC ====================
@@ -1840,50 +2427,45 @@
       return foundValid ? total : null;
     }
 
-    // Extract the first positive number (ideal for Weight where multiple lines might include 0)
+    // Extract first positive numeric value (e.g., weight or workout duration)
     function extractFirstPositiveNumber(val) {
       if (val === null || typeof val === 'undefined') return null;
-      const matches = String(val).replace(/,/g, '').match(/-?\d+(\.\d+)?/g);
-      if (!matches || matches.length === 0) return null;
+      const matches = String(val).replace(/,/g, '').match(/\d+(\.\d+)?/g);
+      if (!matches) return null;
       for (const m of matches) {
         const n = parseFloat(m);
         if (!isNaN(n) && n > 0) return n;
       }
-      const first = parseFloat(matches[0]);
-      return isNaN(first) ? null : first;
+      return null;
     }
 
+    // Resilient parser that handles MOUNJARO_SYNC with single/multiple braces and multiline Shortcuts values
     function parseHealthPayloadObject(rawText) {
-      // Normalize smart quotes and replace line breaks with spaces
-      let text = rawText.trim()
-        .replace(/[\u201C\u201D]/g, '"')
-        .replace(/[\u2018\u2019]/g, "'")
-        .replace(/\r?\n/g, ' ');
+      let text = String(rawText || '').trim();
+      if (!text) return null;
 
-      const prefixIdx = text.indexOf('MOUNJARO_SYNC:');
-      if (prefixIdx !== -1) {
-        text = text.slice(prefixIdx + 'MOUNJARO_SYNC:'.length).trim();
+      if (text.includes('MOUNJARO_SYNC:')) {
+        text = text.split('MOUNJARO_SYNC:')[1].trim();
       }
 
-      const startBrace = text.indexOf('{');
-      const endBrace = text.lastIndexOf('}');
-      if (startBrace !== -1 && endBrace !== -1 && endBrace > startBrace) {
-        let candidate = text.slice(startBrace, endBrace + 1).trim();
-        // Gracefully unwrap accidental double/triple curly braces like {{...}}
-        while (candidate.startsWith('{{') && candidate.endsWith('}}')) {
-          candidate = candidate.slice(1, -1).trim();
-        }
-        try {
-          const parsed = JSON.parse(candidate);
-          if (parsed && typeof parsed === 'object') return parsed;
-        } catch (e) {
-          // Fall through to resilient regex parser below
-        }
+      // Collapse repeated opening/closing curly braces ({{...}} -> {...})
+      text = text.replace(/^\{+/, '{').replace(/\}+$/, '}');
+
+      // Sanitize raw newlines inside quoted values before attempting JSON.parse
+      const sanitizedForJson = text.replace(/"([^"]*)"/g, (_, inner) => {
+        return '"' + inner.replace(/\r?\n/g, ' ').trim() + '"';
+      });
+
+      try {
+        const parsed = JSON.parse(sanitizedForJson);
+        if (parsed && typeof parsed === 'object') return parsed;
+      } catch (e) {
+        // Fall through to resilient key-value extraction
       }
 
-      // Resilient regex fallback for steps, kcal, sleep, weight
+      // Resilient regex fallback for steps, kcal, sleep, weight, and workout fields
       const fallback = {};
-      ['steps', 'kcal', 'sleep', 'weight'].forEach(key => {
+      ['steps', 'kcal', 'sleep', 'weight', 'workout', 'workoutMins', 'workoutKcal', 'workoutDate'].forEach(key => {
         const rx = new RegExp(`["']?${key}["']?\\s*:\\s*["']?([^"',}]*)["']?`, 'i');
         const match = text.match(rx);
         if (match && match[1] !== undefined) {
@@ -1894,6 +2476,14 @@
       return Object.keys(fallback).length > 0 ? fallback : null;
     }
 
+    function normalizeHebrewWorkoutName(rawName) {
+      if (!rawName) return 'אימון';
+      const firstLine = String(rawName).split(/\r?\n/)[0].trim();
+      if (!firstLine) return 'אימון';
+      const mapped = WORKOUT_NAME_MAP[firstLine.toLowerCase()];
+      return mapped || firstLine;
+    }
+
     function parseAndApplyHealthSyncText(rawText) {
       if (!rawText || typeof rawText !== 'string') return false;
       const data = parseHealthPayloadObject(rawText);
@@ -1902,20 +2492,55 @@
       const today = getTodayISO();
       const updated = [];
 
-      // Steps & Active Calories
+      // Steps, Active Calories & Optional Workout (from Actions app -> Find Workout)
       if (state.settings.healthSyncActivity) {
         const stepsNum = extractSumOfNumbers(data.steps);
         const kcalNum = extractSumOfNumbers(data.kcal);
-        if ((stepsNum !== null && stepsNum >= 0) || (kcalNum !== null && kcalNum >= 0)) {
-          const existing = state.activityLogs[today] || { steps: 0, activeCalories: 0, workouts: [] };
-          state.activityLogs[today] = {
-            steps: stepsNum !== null ? Math.round(stepsNum) : (existing.steps || 0),
-            activeCalories: kcalNum !== null ? Math.round(kcalNum) : (existing.activeCalories || 0),
-            source: 'Apple Health',
-            workouts: existing.workouts || []
-          };
-          if (stepsNum !== null) updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים`);
-          if (kcalNum !== null) updated.push(`${Math.round(kcalNum)} קק״ל`);
+        const existing = state.activityLogs[today] || { steps: 0, activeCalories: 0, workouts: [] };
+        state.activityLogs[today] = {
+          steps: stepsNum !== null ? Math.round(stepsNum) : (existing.steps || 0),
+          activeCalories: kcalNum !== null ? Math.round(kcalNum) : (existing.activeCalories || 0),
+          source: 'Apple Health',
+          workouts: Array.isArray(existing.workouts) ? existing.workouts : []
+        };
+        if (stepsNum !== null) updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים`);
+        if (kcalNum !== null) updated.push(`${Math.round(kcalNum)} קק״ל`);
+
+        // Optional Workout pulled via free "Actions" app (Find Workout)
+        if (data.workout && String(data.workout).trim()) {
+          const wType = normalizeHebrewWorkoutName(data.workout);
+          let wMins = extractFirstPositiveNumber(data.workoutMins);
+          if (wMins !== null && wMins > 300) {
+            wMins = Math.round(wMins / 60); // convert seconds to minutes if needed
+          }
+          const duration = wMins ? Math.max(5, Math.round(wMins)) : 40;
+          const wKcalRaw = extractFirstPositiveNumber(data.workoutKcal);
+          const meta = WORKOUT_TYPES.find(w => w.id === wType) || { kcalPerMin: 5 };
+          const wCalories = wKcalRaw ? Math.round(wKcalRaw) : Math.round(duration * meta.kcalPerMin);
+
+          let targetWorkoutDate = today;
+          if (data.workoutDate) {
+            const parsedDate = new Date(String(data.workoutDate).split(/\r?\n/)[0].trim());
+            if (!isNaN(parsedDate.getTime())) {
+              targetWorkoutDate = toISODate(parsedDate);
+            }
+          }
+
+          if (!state.activityLogs[targetWorkoutDate]) {
+            state.activityLogs[targetWorkoutDate] = { steps: 0, activeCalories: 0, source: 'Apple Health', workouts: [] };
+          }
+          const targetWorkouts = state.activityLogs[targetWorkoutDate].workouts || [];
+          const alreadyExists = targetWorkouts.some(w => w.type === wType && Math.abs((w.duration || 0) - duration) <= 2);
+          if (!alreadyExists) {
+            targetWorkouts.push({
+              id: Date.now() + 7,
+              type: wType,
+              duration,
+              calories: wCalories
+            });
+            state.activityLogs[targetWorkoutDate].workouts = targetWorkouts;
+          }
+          updated.push(`${wType} (${duration} דק׳)`);
         }
       }
 
@@ -2018,6 +2643,11 @@
         activityLogs: {},
         stepGoal: state.stepGoal || 8000,
         goalWeight: state.goalWeight || 68.0,
+        penRemaining: 4,
+        supplementsList: [...DEFAULT_SUPPLEMENTS],
+        supplementLogs: {},
+        proteinLogs: {},
+        nsvLogs: [],
         settings: prevSettings
       };
       saveState();
@@ -2203,6 +2833,28 @@
         ? 'הגיע זמן הזריקה השבועית שלך!'
         : `${HEBREW_DAYS[td.getDay()]}, ${td.getDate()} ב${HEBREW_MONTHS[td.getMonth()]} • ${timeStr}`;
 
+      // 1B. Pen Inventory & Prescription Card
+      const remDoses = typeof state.penRemaining === 'number' ? state.penRemaining : 4;
+      const isLowPen = remDoses <= 1;
+      document.getElementById('dash-pen-badge').textContent = `${remDoses}/4 מנות`;
+      document.getElementById('dash-pen-badge').className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+        isLowPen ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'
+      }`;
+      document.getElementById('dash-pen-icon').className = `w-9 h-9 rounded-2xl flex items-center justify-center text-base shrink-0 ${
+        isLowPen ? 'bg-amber-100 text-amber-700' : 'bg-indigo-50 text-indigo-600'
+      }`;
+      document.getElementById('dash-pen-sub').textContent = remDoses === 0
+        ? 'העט הנוכחי הסתיים — פתחי עט חדש!'
+        : remDoses === 1
+          ? 'נותרה מנה אחת אחרונה בעט הנוכחי'
+          : `נותרו ${remDoses} מנות בעט הנוכחי`;
+      document.getElementById('dash-pen-dots').innerHTML = [1, 2, 3, 4].map(n => {
+        const filled = n <= remDoses;
+        const colorCls = !filled ? 'bg-slate-100' : isLowPen ? 'bg-amber-400' : 'bg-[#6366F1]';
+        return `<div class="h-2 rounded-full ${colorCls} transition-all"></div>`;
+      }).join('');
+      document.getElementById('dash-pen-low-alert').classList.toggle('hidden', !isLowPen);
+
       // 2. Weight Summary
       const sortedW = getSortedWeights();
       document.getElementById('dash-goal-weight').textContent = state.goalWeight;
@@ -2239,6 +2891,43 @@
         document.getElementById('dash-weekly-avg').textContent = '--';
         document.getElementById('dash-goal-pct').textContent = '0%';
         document.getElementById('dash-goal-bar').style.width = '0%';
+      }
+
+      // 2B. Daily Light Check-in (Protein & Supplements)
+      const todayProt = state.proteinLogs[today] || { breakfast: false, lunch: false, dinner: false };
+      const protDoneCount = PROTEIN_MEALS.filter(m => todayProt[m.id]).length;
+      document.getElementById('dash-protein-count').textContent = `${protDoneCount}/3 ארוחות`;
+      document.getElementById('dash-protein-pills').innerHTML = PROTEIN_MEALS.map(m => {
+        const active = Boolean(todayProt[m.id]);
+        return `
+          <button type="button" onclick="toggleProteinMeal('${m.id}')" class="py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 ${
+            active
+              ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50/50'
+          }">
+            ${active ? '✓ ' : ''}${m.label}
+          </button>
+        `;
+      }).join('');
+
+      const suppList = state.supplementsList || [];
+      const todaySupps = Array.isArray(state.supplementLogs[today]) ? state.supplementLogs[today] : [];
+      const suppEl = document.getElementById('dash-supplements-pills');
+      if (suppList.length === 0) {
+        suppEl.innerHTML = `<span class="text-[11px] text-slate-400">לחצי על "ערוך תוספים" להוספה</span>`;
+      } else {
+        suppEl.innerHTML = suppList.map(s => {
+          const taken = todaySupps.includes(s);
+          return `
+            <button type="button" onclick="toggleDailySupplement('${escapeHtml(s)}')" class="px-3 py-1.5 rounded-2xl text-[11px] font-bold border transition active:scale-95 ${
+              taken
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+            }">
+              ${taken ? '✓ ' : ''}${escapeHtml(s)}
+            </button>
+          `;
+        }).join('');
       }
 
       // 3. Sleep Summary
@@ -2309,31 +2998,43 @@
       const stepPct = Math.min(100, Math.round((steps / stepGoal) * 100));
 
       let weeklyWorkoutsCount = 0;
+      let latestWeeklyWorkout = null;
+      let latestWeeklyWorkoutDate = '';
       last7Dates.forEach(d => {
         const log = state.activityLogs[d];
-        if (log && Array.isArray(log.workouts)) {
+        if (log && Array.isArray(log.workouts) && log.workouts.length > 0) {
           weeklyWorkoutsCount += log.workouts.length;
+          latestWeeklyWorkout = log.workouts[log.workouts.length - 1];
+          latestWeeklyWorkoutDate = d;
         }
       });
 
       document.getElementById('dash-activity-source').textContent = todayAct.source || 'Apple Health';
-      document.getElementById('dash-activity-weekly').textContent = `${weeklyWorkoutsCount} אימונים ב-7 הימים האחרונים`;
+      document.getElementById('dash-activity-weekly').textContent = weeklyWorkoutsCount > 0
+        ? `${weeklyWorkoutsCount} אימונים השבוע ✅`
+        : '0 אימונים ב-7 הימים האחרונים';
       document.getElementById('dash-activity-steps').textContent = steps.toLocaleString('he-IL');
       document.getElementById('dash-activity-step-goal').textContent = stepGoal.toLocaleString('he-IL');
       document.getElementById('dash-activity-step-pct').textContent = `${stepPct}%`;
       document.getElementById('dash-activity-step-bar').style.width = `${stepPct}%`;
       document.getElementById('dash-activity-calories').textContent = `${todayAct.activeCalories || 0} קק״ל`;
 
-      const todayWorkouts = Array.isArray(todayAct.workouts) ? todayAct.workouts : [];
-      document.getElementById('dash-activity-workout').textContent = todayWorkouts.length > 0
-        ? `${todayWorkouts[0].type} (${todayWorkouts[0].duration} דק׳)`
-        : 'יום מנוחה';
+      if (latestWeeklyWorkout) {
+        const whenLabel = latestWeeklyWorkoutDate === today ? 'היום' : formatShortDate(latestWeeklyWorkoutDate);
+        document.getElementById('dash-activity-workout-icon').textContent = getWorkoutIcon(latestWeeklyWorkout.type);
+        document.getElementById('dash-activity-workout-label').textContent = `האימון השבועי (${whenLabel})`;
+        document.getElementById('dash-activity-workout').textContent = `${latestWeeklyWorkout.type} (${latestWeeklyWorkout.duration} דק׳)`;
+      } else {
+        document.getElementById('dash-activity-workout-icon').textContent = '🏋️‍♀️';
+        document.getElementById('dash-activity-workout-label').textContent = 'האימון השבועי';
+        document.getElementById('dash-activity-workout').textContent = 'טרם תועד השבוע';
+      }
 
       const actInsightBox = document.getElementById('dash-activity-insight');
-      if (todayWorkouts.some(w => w.type === 'אימון כוח')) {
+      if (latestWeeklyWorkout && latestWeeklyWorkout.type === 'אימון כוח' && (latestWeeklyWorkoutDate === today || latestWeeklyWorkoutDate === offsetDateISO(today, -1))) {
         actInsightBox.classList.remove('hidden');
         document.getElementById('dash-activity-insight-text').textContent =
-          'אימון כוח היום! שילוב התנגדות בתהליך עם מונג׳רו שומר מצוין על מסת השריר (וזכרי שתיתכן אגירת נוזלים קלה וזמנית מחר על המשקל).';
+          'אימון כוח השבוע! שילוב התנגדות בתהליך עם מונג׳רו שומר מצוין על מסת השריר (וזכרי שתיתכן אגירת נוזלים קלה וזמנית על המשקל).';
       } else if (steps >= stepGoal) {
         actInsightBox.classList.remove('hidden');
         document.getElementById('dash-activity-insight-text').textContent =
@@ -2341,6 +3042,14 @@
       } else {
         actInsightBox.classList.add('hidden');
       }
+
+      // 4B. Smart Pattern Insights Card
+      const insights = computeSmartInsights();
+      document.getElementById('dash-smart-insights-list').innerHTML = insights.map(txt => `
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5 text-[11px] text-indigo-50 leading-relaxed">
+          • ${escapeHtml(txt)}
+        </div>
+      `).join('');
 
       // 5. Apple Health Quick Sync Card
       const isReal = state.settings.shortcutMode === 'real';
@@ -2615,6 +3324,11 @@
       document.getElementById('inj-reminder-day').value = String(state.settings.injReminderDay ?? 0);
       document.getElementById('inj-reminder-time').value = state.settings.injReminderTime || '20:30';
 
+      // Pen Inventory Settings
+      const remDoses = typeof state.penRemaining === 'number' ? state.penRemaining : 4;
+      document.getElementById('inj-pen-pill').textContent = `${remDoses} נותרו`;
+      document.getElementById('inj-pen-remaining-num').textContent = String(remDoses);
+
       // History List
       document.getElementById('injections-count-badge').textContent = `${sorted.length} זריקות`;
       const listEl = document.getElementById('injections-history-list');
@@ -2794,6 +3508,29 @@
             </div>
           `;
         }).join('');
+      }
+
+      // Non-Scale Victories (NSV) & Measurements
+      document.getElementById('nsv-presets-row').innerHTML = NSV_PRESETS.map(preset => `
+        <button type="button" onclick="applyNsvPreset('${escapeHtml(preset)}')" class="text-[11px] font-bold bg-purple-50 hover:bg-purple-100 text-purple-700 px-2.5 py-1 rounded-xl transition active:scale-95">
+          ${escapeHtml(preset)}
+        </button>
+      `).join('');
+
+      const nsvList = state.nsvLogs || [];
+      const nsvEl = document.getElementById('nsv-history-list');
+      if (nsvList.length === 0) {
+        nsvEl.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">עדיין לא נרשמו ניצחונות או מדידות היקפים.</p>`;
+      } else {
+        nsvEl.innerHTML = nsvList.map(item => `
+          <div class="flex items-center justify-between bg-purple-50/50 border border-purple-100 rounded-2xl px-3 py-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.text)}</p>
+              <p class="text-[10px] text-slate-400">${formatShortDate(item.date)}${item.waistCm ? ` • היקף מותניים: ${item.waistCm} ס״מ` : ''}</p>
+            </div>
+            <button type="button" onclick="deleteNsvEntry(${item.id})" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 px-2 py-1 shrink-0">מחק</button>
+          </div>
+        `).join('');
       }
     }
 
