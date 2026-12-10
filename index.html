@@ -2480,8 +2480,33 @@
       if (!rawName) return 'אימון';
       const firstLine = String(rawName).split(/\r?\n/)[0].trim();
       if (!firstLine) return 'אימון';
+      // If Shortcuts passed the default duration summary (e.g. "1 min" / "45 mins"), fallback cleanly
+      if (/^\d+(\.\d+)?\s*(min|mins|minute|minutes|sec|secs|hr|hrs|דק׳|דקות)$/i.test(firstLine)) {
+        return 'אימון';
+      }
       const mapped = WORKOUT_NAME_MAP[firstLine.toLowerCase()];
       return mapped || firstLine;
+    }
+
+    function parseWorkoutDurationMinutes(val) {
+      if (val === null || typeof val === 'undefined') return null;
+      const firstLine = String(val).split(/\r?\n/)[0].trim();
+      if (!firstLine) return null;
+      // Handle H:MM:SS or MM:SS formats (e.g. "1:15:00" -> 75 mins, "45:00" -> 45 mins)
+      if (firstLine.includes(':')) {
+        const parts = firstLine.split(':').map(p => parseInt(p, 10));
+        if (parts.length === 3 && !parts.some(isNaN)) {
+          return parts[0] * 60 + parts[1] + Math.round(parts[2] / 60);
+        }
+        if (parts.length === 2 && !parts.some(isNaN)) {
+          return parts[0] + Math.round(parts[1] / 60);
+        }
+      }
+      let num = extractFirstPositiveNumber(firstLine);
+      if (num !== null && num > 300) {
+        num = Math.round(num / 60); // convert seconds to minutes if needed
+      }
+      return num;
     }
 
     function parseAndApplyHealthSyncText(rawText) {
@@ -2508,59 +2533,65 @@
 
         // Optional Workout pulled via free "Actions" app (Find Workout)
         if (data.workout && String(data.workout).trim()) {
-          const wType = normalizeHebrewWorkoutName(data.workout);
-          let wMins = extractFirstPositiveNumber(data.workoutMins);
-          if (wMins !== null && wMins > 300) {
-            wMins = Math.round(wMins / 60); // convert seconds to minutes if needed
-          }
-          const duration = wMins ? Math.max(5, Math.round(wMins)) : 40;
-          const wKcalRaw = extractFirstPositiveNumber(data.workoutKcal);
-          const meta = WORKOUT_TYPES.find(w => w.id === wType) || { kcalPerMin: 5 };
-          const wCalories = wKcalRaw ? Math.round(wKcalRaw) : Math.round(duration * meta.kcalPerMin);
+          const rawWorkoutStr = String(data.workout).split(/\r?\n/)[0].trim();
+          const wMins = parseWorkoutDurationMinutes(data.workoutMins);
+          const isExerciseRingSample = /^exercise\s*time$/i.test(rawWorkoutStr) && (!wMins || wMins <= 5);
+          if (!isExerciseRingSample) {
+            const wType = normalizeHebrewWorkoutName(rawWorkoutStr);
+            const duration = wMins ? Math.max(1, Math.round(wMins)) : 40;
+            const wKcalRaw = extractFirstPositiveNumber(data.workoutKcal);
+            const meta = WORKOUT_TYPES.find(w => w.id === wType) || { kcalPerMin: 5 };
+            const wCalories = wKcalRaw ? Math.round(wKcalRaw) : Math.round(duration * meta.kcalPerMin);
 
-          let targetWorkoutDate = today;
-          if (data.workoutDate) {
-            const parsedDate = new Date(String(data.workoutDate).split(/\r?\n/)[0].trim());
-            if (!isNaN(parsedDate.getTime())) {
-              targetWorkoutDate = toISODate(parsedDate);
+            let targetWorkoutDate = today;
+            if (data.workoutDate) {
+              const parsedDate = new Date(String(data.workoutDate).split(/\r?\n/)[0].trim());
+              if (!isNaN(parsedDate.getTime())) {
+                targetWorkoutDate = toISODate(parsedDate);
+              }
             }
-          }
 
-          if (!state.activityLogs[targetWorkoutDate]) {
-            state.activityLogs[targetWorkoutDate] = { steps: 0, activeCalories: 0, source: 'Apple Health', workouts: [] };
+            if (!state.activityLogs[targetWorkoutDate]) {
+              state.activityLogs[targetWorkoutDate] = { steps: 0, activeCalories: 0, source: 'Apple Health', workouts: [] };
+            }
+            if (!Array.isArray(state.activityLogs[targetWorkoutDate].workouts)) {
+              state.activityLogs[targetWorkoutDate].workouts = [];
+            }
+
+            const alreadyExists = state.activityLogs[targetWorkoutDate].workouts.some(
+              w => w.type === wType && Math.abs(w.duration - duration) <= 2
+            );
+            if (!alreadyExists) {
+              state.activityLogs[targetWorkoutDate].workouts.push({
+                id: Date.now() + 1,
+                type: wType,
+                duration,
+                calories: wCalories
+              });
+            }
+            updated.push(`אימון ${wType} (${duration} דק׳)`);
           }
-          const targetWorkouts = state.activityLogs[targetWorkoutDate].workouts || [];
-          const alreadyExists = targetWorkouts.some(w => w.type === wType && Math.abs((w.duration || 0) - duration) <= 2);
-          if (!alreadyExists) {
-            targetWorkouts.push({
-              id: Date.now() + 7,
-              type: wType,
-              duration,
-              calories: wCalories
-            });
-            state.activityLogs[targetWorkoutDate].workouts = targetWorkouts;
-          }
-          updated.push(`${wType} (${duration} דק׳)`);
         }
       }
 
-      // Sleep (auto-detect seconds, minutes, or hours)
+      // Sleep (Apple Shortcuts Duration sum is typically in seconds)
       if (state.settings.healthSyncSleep) {
-        let sleepNum = extractSumOfNumbers(data.sleep);
-        if (sleepNum !== null && sleepNum > 0) {
-          if (sleepNum > 200) {
-            sleepNum = sleepNum / 3600; // seconds -> hours
-          } else if (sleepNum > 24) {
-            sleepNum = sleepNum / 60; // minutes -> hours
+        const sleepRaw = extractFirstPositiveNumber(data.sleep);
+        if (sleepRaw !== null && sleepRaw > 0) {
+          let hrs = sleepRaw;
+          if (hrs > 1440) {
+            hrs = hrs / 3600;
+          } else if (hrs > 24) {
+            hrs = hrs / 60;
           }
-          const roundedSleep = Math.round(sleepNum * 10) / 10;
-          if (roundedSleep > 0 && roundedSleep <= 24) {
+          const sleepHours = Math.round(hrs * 10) / 10;
+          if (sleepHours > 0 && sleepHours <= 24) {
             state.sleepLogs[today] = {
-              hours: roundedSleep,
-              quality: deriveSleepQuality(roundedSleep),
+              hours: sleepHours,
+              quality: deriveSleepQuality(sleepHours),
               source: 'Apple Health'
             };
-            updated.push(`${roundedSleep} ש׳ שינה`);
+            updated.push(`${sleepHours} שע׳ שינה`);
           }
         }
       }
