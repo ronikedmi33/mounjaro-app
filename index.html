@@ -1536,6 +1536,16 @@
           if (!state.settings.pullShortcutName) state.settings.pullShortcutName = 'MounjaroPull';
           if (!state.stepGoal) state.stepGoal = 8000;
           if (!state.goalWeight) state.goalWeight = 68.0;
+
+          // Auto-correct legacy Apple Watch double-counted sleep entries (> 10.5h)
+          Object.keys(state.sleepLogs).forEach(dateKey => {
+            const entry = state.sleepLogs[dateKey];
+            if (entry && entry.source === 'Apple Health' && typeof entry.hours === 'number' && entry.hours > 10.5) {
+              const corrected = Math.round((entry.hours / 2) * 10) / 10;
+              entry.hours = corrected;
+              entry.quality = deriveSleepQuality(corrected);
+            }
+          });
         } else {
           state = createDefaultState();
         }
@@ -2451,9 +2461,9 @@
       // Collapse repeated opening/closing curly braces ({{...}} -> {...})
       text = text.replace(/^\{+/, '{').replace(/\}+$/, '}');
 
-      // Sanitize raw newlines inside quoted values before attempting JSON.parse
+      // Preserve newlines inside quoted values as escaped \n so multiline lists keep line breaks
       const sanitizedForJson = text.replace(/"([^"]*)"/g, (_, inner) => {
-        return '"' + inner.replace(/\r?\n/g, ' ').trim() + '"';
+        return '"' + inner.replace(/\r?\n/g, '\\n').trim() + '"';
       });
 
       try {
@@ -2503,10 +2513,35 @@
         }
       }
       let num = extractFirstPositiveNumber(firstLine);
-      if (num !== null && num > 300) {
-        num = Math.round(num / 60); // convert seconds to minutes if needed
+      if (num !== null && (/sec/i.test(firstLine) || num > 300)) {
+        num = Math.round(num / 60); // convert seconds to minutes
       }
       return num;
+    }
+
+    function parseFlexibleWorkoutDate(val) {
+      if (!val) return null;
+      const firstLine = String(val).split(/\r?\n/)[0].trim();
+      if (!firstLine) return null;
+
+      // Handle Apple Shortcuts format like "9 Dec 2026 at 7:31" safely in iOS Safari
+      const monthMap = {
+        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+      };
+      const dmyMatch = firstLine.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
+      if (dmyMatch) {
+        const day = parseInt(dmyMatch[1], 10);
+        const monIdx = monthMap[dmyMatch[2].slice(0, 3).toLowerCase()];
+        const year = parseInt(dmyMatch[3], 10);
+        if (monIdx !== undefined && !isNaN(day) && !isNaN(year)) {
+          return toISODate(new Date(year, monIdx, day, 12, 0, 0));
+        }
+      }
+
+      const cleaned = firstLine.replace(/\s+at\s+/i, ' ');
+      const parsed = new Date(cleaned);
+      return !isNaN(parsed.getTime()) ? toISODate(parsed) : null;
     }
 
     function parseAndApplyHealthSyncText(rawText) {
@@ -2543,13 +2578,7 @@
             const meta = WORKOUT_TYPES.find(w => w.id === wType) || { kcalPerMin: 5 };
             const wCalories = wKcalRaw ? Math.round(wKcalRaw) : Math.round(duration * meta.kcalPerMin);
 
-            let targetWorkoutDate = today;
-            if (data.workoutDate) {
-              const parsedDate = new Date(String(data.workoutDate).split(/\r?\n/)[0].trim());
-              if (!isNaN(parsedDate.getTime())) {
-                targetWorkoutDate = toISODate(parsedDate);
-              }
-            }
+            const targetWorkoutDate = parseFlexibleWorkoutDate(data.workoutDate) || today;
 
             if (!state.activityLogs[targetWorkoutDate]) {
               state.activityLogs[targetWorkoutDate] = { steps: 0, activeCalories: 0, source: 'Apple Health', workouts: [] };
@@ -2584,7 +2613,11 @@
           } else if (hrs > 24) {
             hrs = hrs / 60;
           }
-          const sleepHours = Math.round(hrs * 10) / 10;
+          let sleepHours = Math.round(hrs * 10) / 10;
+          // Apple Watch writes overlapping Asleep + Core/Deep/REM layers (~2x duration)
+          if (sleepHours > 10.5 && sleepHours <= 24) {
+            sleepHours = Math.round((sleepHours / 2) * 10) / 10;
+          }
           if (sleepHours > 0 && sleepHours <= 24) {
             state.sleepLogs[today] = {
               hours: sleepHours,
