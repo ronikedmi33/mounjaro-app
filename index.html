@@ -2449,13 +2449,18 @@
       return null;
     }
 
-    // Resilient parser that handles MOUNJARO_SYNC with single/multiple braces and multiline Shortcuts values
+    // Resilient parser that handles MOUNJARO_SYNC with single/multiple braces, escaped quotes, and multiline Shortcuts values
     function parseHealthPayloadObject(rawText) {
       let text = String(rawText || '').trim();
       if (!text) return null;
 
       if (text.includes('MOUNJARO_SYNC:')) {
         text = text.split('MOUNJARO_SYNC:')[1].trim();
+      }
+
+      // Unescape \" if copied from escaped JSON strings
+      if (text.includes('\\"')) {
+        text = text.replace(/\\"/g, '"');
       }
 
       // Collapse repeated opening/closing curly braces ({{...}} -> {...})
