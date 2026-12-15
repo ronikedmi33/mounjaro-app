@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>מעקב מונג׳רו ובריאות</title>
 
   <!-- iOS PWA (Add to Home Screen) Support -->
@@ -157,7 +160,10 @@
           M
         </div>
         <div class="min-w-0">
-          <h1 class="text-base font-extrabold text-slate-900 leading-tight truncate">מעקב מונג׳רו</h1>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-extrabold text-slate-900 leading-tight truncate">מעקב מונג׳רו</h1>
+            <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md shrink-0">v4.4</span>
+          </div>
           <p id="header-date-str" class="text-[11px] text-slate-500 font-medium truncate"></p>
         </div>
       </div>
@@ -941,7 +947,10 @@
 
         <!-- Data Management (Backup, Restore & Reset) -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-2.5">
-          <h3 class="font-bold text-slate-900 text-sm">דוח רפואי וניהול נתונים</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">דוח רפואי וניהול נתונים</h3>
+            <span class="text-[10px] font-bold text-slate-400">גרסה v4.4</span>
+          </div>
           <button type="button" onclick="openDoctorReportModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
             <span>📄</span>
             <span>הפק דוח מסכם לרופא / דיאטנית</span>
@@ -954,6 +963,9 @@
               📥 שחזר מגיבוי
             </button>
           </div>
+          <button type="button" onclick="forceReloadLatestVersion()" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/70 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
+            🔄 טען מחדש גרסה אחרונה מהשרת (ניקוי Cache)
+          </button>
           <button type="button" onclick="openModal('reset-modal')" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
             🗑️ אפס נתוני דמו והתחל נקי
           </button>
@@ -1561,6 +1573,11 @@
       } catch (e) {
         // Ignore quota errors silently
       }
+    }
+
+    function forceReloadLatestVersion() {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      window.location.replace(`${baseUrl}?v=${Date.now()}`);
     }
 
     // ==================== NOTIFICATIONS & MODALS ====================
@@ -2449,7 +2466,7 @@
       return null;
     }
 
-    // Resilient parser that handles MOUNJARO_SYNC with single/multiple braces, escaped quotes, and multiline Shortcuts values
+    // Resilient parser that handles MOUNJARO_SYNC with single/multiple braces, escaped/smart quotes, and multiline Shortcuts values
     function parseHealthPayloadObject(rawText) {
       let text = String(rawText || '').trim();
       if (!text) return null;
@@ -2458,10 +2475,8 @@
         text = text.split('MOUNJARO_SYNC:')[1].trim();
       }
 
-      // Unescape \" if copied from escaped JSON strings
-      if (text.includes('\\"')) {
-        text = text.replace(/\\"/g, '"');
-      }
+      // Normalize smart quotes and unescape \" or \\"
+      text = text.replace(/[\u201C\u201D]/g, '"').replace(/\\+"/g, '"');
 
       // Collapse repeated opening/closing curly braces ({{...}} -> {...})
       text = text.replace(/^\{+/, '{').replace(/\}+$/, '}');
@@ -2556,7 +2571,7 @@
     }
 
     // Parse a single sleep segment duration token into hours
-    function parseSleepSegmentHours(token) {
+    function parseSleepSegmentHours(token, listUsesColonFormat = false) {
       if (token === null || typeof token === 'undefined') return null;
       const str = String(token).trim();
       if (!str) return null;
@@ -2573,6 +2588,8 @@
 
       const num = extractFirstPositiveNumber(str);
       if (num === null || num <= 0) return null;
+      // In Shortcuts MM:SS duration lists, segments < 1 min appear as bare seconds like "29" or "59"
+      if (listUsesColonFormat && /^\d+(\.\d+)?$/.test(str)) return num / 3600;
       if (/sec/i.test(str) || num > 1440) return num / 3600;
       if (/min/i.test(str) || num > 24) return num / 60;
       return num;
@@ -2661,14 +2678,16 @@
 
       // Sleep (supports both single-day total and multi-day history when sleepDate is provided)
       if (state.settings.healthSyncSleep && data.sleep) {
-        const sleepLines = String(data.sleep).split(/\r?\n/);
+        const sleepStr = String(data.sleep);
+        const listUsesColon = sleepStr.includes(':');
+        const sleepLines = sleepStr.split(/\r?\n/);
         const sleepDateLines = data.sleepDate ? String(data.sleepDate).split(/\r?\n/) : [];
 
         if (sleepDateLines.length > 0 && sleepDateLines.some(l => l.trim())) {
           const hoursByNight = {};
           const count = Math.min(sleepLines.length, sleepDateLines.length);
           for (let i = 0; i < count; i++) {
-            const segHrs = parseSleepSegmentHours(sleepLines[i]);
+            const segHrs = parseSleepSegmentHours(sleepLines[i], listUsesColon);
             const nightISO = parseSleepWakeDateISO(sleepDateLines[i]);
             if (segHrs !== null && segHrs > 0 && nightISO) {
               hoursByNight[nightISO] = (hoursByNight[nightISO] || 0) + segHrs;
