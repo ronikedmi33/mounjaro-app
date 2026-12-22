@@ -162,7 +162,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-base font-extrabold text-slate-900 leading-tight truncate">מעקב מונג׳רו</h1>
-            <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md shrink-0">v4.6</span>
+            <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md shrink-0">v4.7</span>
           </div>
           <p id="header-date-str" class="text-[11px] text-slate-500 font-medium truncate"></p>
         </div>
@@ -243,23 +243,23 @@
         </div>
 
         <!-- Pen Inventory & Prescription Alert Strip -->
-        <div id="dash-pen-card" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <div id="dash-pen-card" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
               <div id="dash-pen-icon" class="w-9 h-9 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base shrink-0">🖊️</div>
-              <div>
-                <div class="flex items-center gap-1.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <h3 class="font-extrabold text-slate-900 text-xs">מלאי עט מונג׳רו נוכחי</h3>
-                  <span id="dash-pen-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">4/4 מנות</span>
+                  <span id="dash-pen-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 whitespace-nowrap">נותרו 4 מתוך 4</span>
                 </div>
-                <p id="dash-pen-sub" class="text-[11px] text-slate-500 mt-0.5">נותרו 4 מנות בעט הנוכחי</p>
+                <p id="dash-pen-sub" class="text-[11px] text-slate-500 mt-0.5">עט מלא — טרם נלקחו ממנו מנות</p>
               </div>
             </div>
             <button type="button" onclick="switchTab('injections')" class="text-[11px] font-bold text-slate-500 hover:text-indigo-600 bg-slate-100 px-2.5 py-1.5 rounded-xl shrink-0">
               עדכן
             </button>
           </div>
-          <!-- 4-Dose Visual Segments -->
+          <!-- 4-Dose Visual Segments with Used vs Available Labels -->
           <div id="dash-pen-dots" class="grid grid-cols-4 gap-1.5"></div>
           <!-- Low Pen Actions (Shown when <= 1 dose left) -->
           <div id="dash-pen-low-alert" class="hidden pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-amber-100">
@@ -587,14 +587,14 @@
               <span class="text-lg">🖊️</span>
               <div>
                 <h3 class="font-bold text-slate-900 text-sm">ניהול מלאי עטים ומרשם</h3>
-                <p class="text-[11px] text-slate-400">כל עט מונג׳רו מכיל 4 מנות שבועיות</p>
+                <p id="inj-pen-sub" class="text-[11px] text-slate-400">כל עט מונג׳רו מכיל 4 מנות שבועיות</p>
               </div>
             </div>
-            <span id="inj-pen-pill" class="text-xs font-extrabold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-xl">4 נותרו</span>
+            <span id="inj-pen-pill" class="text-xs font-extrabold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-xl whitespace-nowrap">נותרו 4/4</span>
           </div>
 
           <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">מנות שנותרו בעט הפתוח:</span>
+            <span class="text-xs font-bold text-slate-700">מנות שנותרו בעט הפתוח (מתוך 4):</span>
             <div class="flex items-center gap-2">
               <button type="button" onclick="adjustPenRemaining(-1)" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold active:scale-95 transition">-</button>
               <span id="inj-pen-remaining-num" class="text-base font-black text-indigo-700 w-6 text-center">4</span>
@@ -790,49 +790,8 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: REMINDERS & SETTINGS ==================== -->
+      <!-- ==================== TAB 5: SETTINGS ==================== -->
       <section id="tab-water" class="tab-pane space-y-4">
-
-        <!-- Smart Water Reminders -->
-        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">💧</span>
-              <div>
-                <h3 class="font-bold text-slate-900 text-sm">תזכורות לשתיית מים</h3>
-                <p class="text-[11px] text-slate-400">התראות רק בשעות הפעילות שלך — בלי צורך לדווח כוסות</p>
-              </div>
-            </div>
-            <label class="ios-switch">
-              <input id="water-rem-enabled" type="checkbox" onchange="updateWaterReminderSettings()" />
-              <span class="ios-slider"></span>
-            </label>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label for="water-rem-start" class="block text-[10px] font-semibold text-slate-500 mb-1">משעה</label>
-              <input id="water-rem-start" type="time" onchange="updateWaterReminderSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold text-slate-800" />
-            </div>
-            <div>
-              <label for="water-rem-end" class="block text-[10px] font-semibold text-slate-500 mb-1">עד שעה</label>
-              <input id="water-rem-end" type="time" onchange="updateWaterReminderSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold text-slate-800" />
-            </div>
-            <div>
-              <label for="water-rem-interval" class="block text-[10px] font-semibold text-slate-500 mb-1">כל כמה זמן</label>
-              <select id="water-rem-interval" onchange="updateWaterReminderSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold text-slate-800">
-                <option value="60">שעה</option>
-                <option value="90">שעה וחצי</option>
-                <option value="120">שעתיים</option>
-                <option value="180">3 שעות</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="button" onclick="simulateWaterReminder()" class="w-full bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs py-2.5 rounded-2xl active:scale-95 transition">
-            📱 הדגמת תזכורת מים באייפון
-          </button>
-        </div>
 
         <!-- Real Apple Health & Shortcuts Integration Card -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-4">
@@ -881,7 +840,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <span class="text-xs font-medium text-slate-700 block">פעילות גופנית ואימונים (Activity)</span>
-                <span class="text-[10px] text-slate-400">צעדים (מיזוג חכם שעון+אייפון), קלוריות פעילות ואימונים</span>
+                <span class="text-[10px] text-slate-400">צעדים, קלוריות פעילות ואימונים</span>
               </div>
               <label class="ios-switch">
                 <input id="health-sync-activity" type="checkbox" onchange="updateHealthSettings()" />
@@ -920,7 +879,7 @@
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-slate-900 text-sm">דוח רפואי וניהול נתונים</h3>
-            <span class="text-[10px] font-bold text-slate-400">גרסה v4.6</span>
+            <span class="text-[10px] font-bold text-slate-400">גרסה v4.7</span>
           </div>
           <button type="button" onclick="openDoctorReportModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
             <span>📄</span>
@@ -1422,10 +1381,6 @@
           weightRemDay: 2, // Tuesday (יום שלישי)
           weightRemTime: '06:00',
           weightRemDismissedDate: '',
-          waterRemEnabled: true,
-          waterRemStart: '08:00',
-          waterRemEnd: '21:00',
-          waterRemInterval: '120',
           healthSyncWeight: true,
           healthSyncSleep: true,
           healthSyncActivity: true,
@@ -1781,7 +1736,7 @@
       const hint = document.getElementById('modal-new-pen-hint');
       if (!checkbox || !hint) return;
       hint.textContent = checkbox.checked
-        ? 'אחרי השמירה יוגדר עט חדש עם 3/4 מנות שנותרו'
+        ? 'אחרי שמירת הזריקה (מנה 1) יופיעו 3 מנות שנותרו בעט החדש'
         : 'הפעילי אם זו המנה הראשונה (1 מתוך 4) במזרק חדש';
     }
 
@@ -1861,7 +1816,7 @@
       renderAll();
 
       if (isFreshPen) {
-        showBanner('עט חדש נפתח והזריקה תועדה! 🖊️', `${modalSelectedDose} מ״ג ב${getSiteLabel(modalSelectedSite)} — נותרו 3/4 מנות בעט החדש.`, '🖊️', 'bg-indigo-100 text-indigo-700');
+        showBanner('עט חדש נפתח והזריקה תועדה! 🖊️', `${modalSelectedDose} מ״ג ב${getSiteLabel(modalSelectedSite)} — נלקחה מנה 1, נותרו 3 מנות בעט.`, '🖊️', 'bg-indigo-100 text-indigo-700');
       } else if (state.penRemaining === 1) {
         showBanner('הזריקה תועדה • נותרה מנה 1 בעט! 🖊️', 'מומלץ להזמין מרשם חדש מקופת החולים השבוע.', '🖊️', 'bg-amber-100 text-amber-800');
       } else {
@@ -1915,7 +1870,7 @@
       state.penRemaining = 4;
       saveState();
       renderAll();
-      showBanner('עט חדש הוגדר! 🖊️', 'המונה אופס ל-4 מנות זמינות בעט החדש.', '🖊️', 'bg-indigo-100 text-indigo-700');
+      showBanner('עט חדש הוגדר! 🖊️', 'המונה אופס ל-4 מנות זמינות (לפני המנה הראשונה מהעט החדש).', '🖊️', 'bg-indigo-100 text-indigo-700');
     }
 
     function addPrescriptionReminderToGoogleCalendar() {
@@ -2215,23 +2170,6 @@
       showBanner('משקל היעד עודכן', `היעד החדש שלך הוא ${state.goalWeight} ק״ג 🎯`, '🎯', 'bg-emerald-100 text-emerald-700');
     }
 
-    // ==================== WATER REMINDERS LOGIC ====================
-    function updateWaterReminderSettings() {
-      state.settings.waterRemEnabled = document.getElementById('water-rem-enabled').checked;
-      state.settings.waterRemStart = document.getElementById('water-rem-start').value || '08:00';
-      state.settings.waterRemEnd = document.getElementById('water-rem-end').value || '21:00';
-      state.settings.waterRemInterval = document.getElementById('water-rem-interval').value || '120';
-      saveState();
-    }
-
-    function simulateWaterReminder() {
-      if (!state.settings.waterRemEnabled) {
-        showBanner('תזכורות המים כבויות', 'הפעילי את המתג למעלה כדי לקבל תזכורות לשתיית מים בשעות שבחרת.', '💧', 'bg-slate-100 text-slate-600');
-        return;
-      }
-      showBanner('זמן לכוס מים 💧', 'עצירה קצרה לשתות כוס מים — שתייה מספקת עוזרת להרגשה טובה ומפחיתה תופעות לוואי.', '💧', 'bg-sky-100 text-sky-700');
-    }
-
     // ==================== APPLE HEALTH & SHORTCUTS LOGIC ====================
     function setShortcutMode(mode) {
       state.settings.shortcutMode = mode;
@@ -2416,7 +2354,7 @@
 
       // Resilient regex fallback for steps, kcal, sleep, weight, and workout fields
       const fallback = {};
-      ['steps', 'stepsStart', 'stepsEnd', 'stepsSource', 'kcal', 'sleep', 'sleepDate', 'weight', 'weightDate', 'workout', 'workoutMins', 'workoutKcal', 'workoutDate'].forEach(key => {
+      ['steps', 'kcal', 'sleep', 'sleepDate', 'weight', 'weightDate', 'workout', 'workoutMins', 'workoutKcal', 'workoutDate'].forEach(key => {
         const quotedRx = new RegExp(`["']?${key}["']?\\s*:\\s*"([^"]*)"`, 'i');
         const quotedMatch = text.match(quotedRx);
         if (quotedMatch && quotedMatch[1] !== undefined) {
@@ -2550,207 +2488,6 @@
       return toISODate(dt);
     }
 
-    // Parse full timestamp into epoch ms and track whether seconds are present
-    function parseFlexibleDateTimeMs(rawStr) {
-      if (!rawStr) return null;
-      const str = String(rawStr).trim();
-      if (!str) return null;
-
-      const monthMap = {
-        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
-      };
-
-      const applyAmPm = (hour, ampm) => {
-        if (!ampm) return hour;
-        const lower = ampm.toLowerCase();
-        if (lower === 'pm' && hour < 12) return hour + 12;
-        if (lower === 'am' && hour === 12) return 0;
-        return hour;
-      };
-
-      // Apple Shortcuts default format: "22 Dec 2026 at 14:32" or "22 Dec 2026 at 2:32:15 PM"
-      const dmyMatch = str.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})(?:[^\d]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(am|pm))?)?/i);
-      if (dmyMatch) {
-        const day = parseInt(dmyMatch[1], 10);
-        const monIdx = monthMap[dmyMatch[2].slice(0, 3).toLowerCase()];
-        const year = parseInt(dmyMatch[3], 10);
-        const hour = applyAmPm(dmyMatch[4] !== undefined ? parseInt(dmyMatch[4], 10) : 0, dmyMatch[7]);
-        const minute = dmyMatch[5] !== undefined ? parseInt(dmyMatch[5], 10) : 0;
-        const second = dmyMatch[6] !== undefined ? parseInt(dmyMatch[6], 10) : 0;
-        if (monIdx !== undefined && !isNaN(day) && !isNaN(year)) {
-          return { ms: new Date(year, monIdx, day, hour, minute, second, 0).getTime(), hasSeconds: dmyMatch[6] !== undefined };
-        }
-      }
-
-      // ISO-like format: "2026-12-22 14:32:15" or "2026-12-22T14:32:15Z"
-      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(am|pm))?/i);
-      if (isoMatch) {
-        if (/(Z|[+-]\d{2}:?\d{2})$/i.test(str)) {
-          const parsedIso = new Date(str);
-          if (!isNaN(parsedIso.getTime())) {
-            return { ms: parsedIso.getTime(), hasSeconds: isoMatch[6] !== undefined };
-          }
-        }
-        const year = parseInt(isoMatch[1], 10);
-        const monIdx = parseInt(isoMatch[2], 10) - 1;
-        const day = parseInt(isoMatch[3], 10);
-        const hour = applyAmPm(parseInt(isoMatch[4], 10), isoMatch[7]);
-        const minute = parseInt(isoMatch[5], 10);
-        const second = isoMatch[6] !== undefined ? parseInt(isoMatch[6], 10) : 0;
-        return { ms: new Date(year, monIdx, day, hour, minute, second, 0).getTime(), hasSeconds: isoMatch[6] !== undefined };
-      }
-
-      // DD/MM/YYYY or DD.MM.YYYY with optional time
-      const dmySlash = str.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[^\d]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(am|pm))?)?/i);
-      if (dmySlash) {
-        const day = parseInt(dmySlash[1], 10);
-        const monIdx = parseInt(dmySlash[2], 10) - 1;
-        const year = parseInt(dmySlash[3], 10);
-        const hour = applyAmPm(dmySlash[4] !== undefined ? parseInt(dmySlash[4], 10) : 0, dmySlash[7]);
-        const minute = parseInt(dmySlash[5], 10);
-        const second = dmySlash[6] !== undefined ? parseInt(dmySlash[6], 10) : 0;
-        return { ms: new Date(year, monIdx, day, hour, minute, second, 0).getTime(), hasSeconds: dmySlash[6] !== undefined };
-      }
-
-      const fallback = new Date(str.replace(/\s+at\s+/i, ' '));
-      if (!isNaN(fallback.getTime())) {
-        return { ms: fallback.getTime(), hasSeconds: /:\d{2}:\d{2}/.test(str) };
-      }
-      return null;
-    }
-
-    function trimTrailingEmptyLines(lines) {
-      const copy = [...lines];
-      while (copy.length > 0 && !String(copy[copy.length - 1] || '').trim()) {
-        copy.pop();
-      }
-      return copy;
-    }
-
-    function mergeIntervals(intervals) {
-      if (intervals.length === 0) return [];
-      const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
-      const merged = [[sorted[0][0], sorted[0][1]]];
-      for (let i = 1; i < sorted.length; i++) {
-        const [s, e] = sorted[i];
-        const last = merged[merged.length - 1];
-        if (s <= last[1]) {
-          if (e > last[1]) last[1] = e;
-        } else {
-          merged.push([s, e]);
-        }
-      }
-      return merged;
-    }
-
-    function computeCoveredMs(startMs, endMs, mergedCovered) {
-      let covered = 0;
-      for (let i = 0; i < mergedCovered.length; i++) {
-        const [cs, ce] = mergedCovered[i];
-        if (ce <= startMs) continue;
-        if (cs >= endMs) break;
-        covered += Math.min(endMs, ce) - Math.max(startMs, cs);
-      }
-      return covered;
-    }
-
-    function getStepSourcePriority(srcStr) {
-      const s = String(srcStr || '').toLowerCase();
-      if (s.includes('watch') || s.includes('שעון')) return 1;
-      if (s.includes('iphone') || s.includes('אייפון')) return 2;
-      return 3;
-    }
-
-    // Deduplicate overlapping Watch/iPhone step samples using Apple Health priority order
-    function mergeStepSamples(data) {
-      if (!data.steps || !data.stepsStart || !data.stepsSource) return null;
-
-      const valLines = trimTrailingEmptyLines(String(data.steps).split(/\r?\n/));
-      const startLines = trimTrailingEmptyLines(String(data.stepsStart).split(/\r?\n/));
-      const endLines = data.stepsEnd ? trimTrailingEmptyLines(String(data.stepsEnd).split(/\r?\n/)) : [];
-      const srcLines = trimTrailingEmptyLines(String(data.stepsSource).split(/\r?\n/));
-
-      if (valLines.length === 0 || startLines.length === 0 || srcLines.length === 0) return null;
-      // Guard against wildly mismatched array lengths from a misconfigured Shortcut
-      if (Math.abs(valLines.length - startLines.length) > 2 || Math.abs(valLines.length - srcLines.length) > 2) {
-        return null;
-      }
-
-      const count = Math.min(valLines.length, startLines.length, srcLines.length);
-      const hasMatchingEnd = endLines.length >= count;
-
-      const samples = [];
-      for (let i = 0; i < count; i++) {
-        const val = extractFirstPositiveNumber(valLines[i]);
-        const startParsed = parseFlexibleDateTimeMs(startLines[i]);
-        if (val === null || val <= 0 || !startParsed) continue;
-
-        const endParsed = hasMatchingEnd ? parseFlexibleDateTimeMs(endLines[i]) : null;
-        const startMs = startParsed.ms;
-        let endMs = endParsed ? endParsed.ms : startMs;
-
-        // With minute-level Shortcuts timestamps, treat each minute as full [HH:MM:00, HH:MM+1:00)
-        if (!startParsed.hasSeconds && !(endParsed && endParsed.hasSeconds)) {
-          endMs = Math.max(startMs, endMs) + 60000;
-        }
-        if (endMs <= startMs) {
-          endMs = startMs + 60000;
-        }
-
-        samples.push({
-          val,
-          startMs,
-          endMs,
-          priority: getStepSourcePriority(srcLines[i])
-        });
-      }
-
-      if (samples.length === 0) return null;
-
-      let total = 0;
-      let watchSteps = 0;
-      let iphoneAdded = 0;
-      let otherAdded = 0;
-      let coveredIntervals = [];
-
-      // Priority order: Apple Watch (1) -> iPhone (2) -> Other (3)
-      for (const tier of [1, 2, 3]) {
-        const tierSamples = samples.filter(s => s.priority === tier);
-        if (tierSamples.length === 0) continue;
-
-        const mergedHigher = mergeIntervals(coveredIntervals);
-        const tierIntervals = [];
-
-        for (const s of tierSamples) {
-          if (tier === 1) {
-            total += s.val;
-            watchSteps += s.val;
-          } else {
-            const dur = s.endMs - s.startMs;
-            const covered = computeCoveredMs(s.startMs, s.endMs, mergedHigher);
-            const uncoveredRatio = Math.max(0, Math.min(1, (dur - covered) / dur));
-            const added = s.val * uncoveredRatio;
-            if (added > 0) {
-              total += added;
-              if (tier === 2) iphoneAdded += added;
-              else otherAdded += added;
-            }
-          }
-          tierIntervals.push([s.startMs, s.endMs]);
-        }
-
-        coveredIntervals = mergeIntervals([...coveredIntervals, ...tierIntervals]);
-      }
-
-      return {
-        total: Math.round(total),
-        watchSteps: Math.round(watchSteps),
-        iphoneAdded: Math.round(iphoneAdded),
-        otherAdded: Math.round(otherAdded)
-      };
-    }
-
     function parseAndApplyHealthSyncText(rawText) {
       if (!rawText || typeof rawText !== 'string') return false;
       const data = parseHealthPayloadObject(rawText);
@@ -2759,10 +2496,9 @@
       const today = getTodayISO();
       const updated = [];
 
-      // Steps (smart Watch+iPhone merge when timestamps & sources provided), Active Calories & Optional Workout
+      // Steps (simple reliable total), Active Calories & Optional Workout
       if (state.settings.healthSyncActivity) {
-        const mergedSteps = mergeStepSamples(data);
-        const stepsNum = mergedSteps !== null ? mergedSteps.total : extractSumOfNumbers(data.steps);
+        const stepsNum = extractSumOfNumbers(data.steps);
         const kcalNum = extractSumOfNumbers(data.kcal);
         const existing = state.activityLogs[today] || { steps: 0, activeCalories: 0, workouts: [] };
         state.activityLogs[today] = {
@@ -2771,13 +2507,7 @@
           source: 'Apple Health',
           workouts: Array.isArray(existing.workouts) ? existing.workouts : []
         };
-        if (stepsNum !== null) {
-          if (mergedSteps !== null && mergedSteps.watchSteps > 0 && mergedSteps.iphoneAdded > 0) {
-            updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים (${mergedSteps.watchSteps.toLocaleString('he-IL')} שעון + ${mergedSteps.iphoneAdded.toLocaleString('he-IL')} אייפון)`);
-          } else {
-            updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים`);
-          }
-        }
+        if (stepsNum !== null) updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים`);
         if (kcalNum !== null) updated.push(`${Math.round(kcalNum)} קק״ל`);
 
         // Optional Workout from Actions app -> Find Workout (supports multiline lists by picking first entry)
@@ -3167,25 +2897,45 @@
         ? 'הגיע זמן הזריקה השבועית שלך!'
         : `${HEBREW_DAYS[td.getDay()]}, ${td.getDate()} ב${HEBREW_MONTHS[td.getMonth()]} • ${timeStr}`;
 
-      // 1B. Pen Inventory & Prescription Card
+      // 1B. Pen Inventory & Prescription Card (Clear distinction between used & remaining doses)
       const remDoses = typeof state.penRemaining === 'number' ? state.penRemaining : 4;
+      const usedDoses = Math.max(0, 4 - remDoses);
       const isLowPen = remDoses <= 1;
-      document.getElementById('dash-pen-badge').textContent = `${remDoses}/4 מנות`;
-      document.getElementById('dash-pen-badge').className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+      const badgeEl = document.getElementById('dash-pen-badge');
+      badgeEl.textContent = remDoses === 4
+        ? 'עט מלא (4/4)'
+        : remDoses === 0
+          ? 'הסתיים (0/4)'
+          : `נותרו ${remDoses} מתוך 4`;
+      badgeEl.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap ${
         isLowPen ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'
       }`;
       document.getElementById('dash-pen-icon').className = `w-9 h-9 rounded-2xl flex items-center justify-center text-base shrink-0 ${
         isLowPen ? 'bg-amber-100 text-amber-700' : 'bg-indigo-50 text-indigo-600'
       }`;
-      document.getElementById('dash-pen-sub').textContent = remDoses === 0
-        ? 'העט הנוכחי הסתיים — פתחי עט חדש!'
-        : remDoses === 1
-          ? 'נותרה מנה אחת אחרונה בעט הנוכחי'
-          : `נותרו ${remDoses} מנות בעט הנוכחי`;
+      document.getElementById('dash-pen-sub').textContent = remDoses === 4
+        ? 'עט מלא — טרם נלקחו ממנו מנות'
+        : remDoses === 0
+          ? 'נלקחו כל 4 המנות — פתחי עט חדש!'
+          : remDoses === 1
+            ? 'נלקחו 3 מנות • נותרה מנה 1 אחרונה בעט'
+            : `נלקחו ${usedDoses} מנות • נותרו ${remDoses} מנות לשימוש`;
+
       document.getElementById('dash-pen-dots').innerHTML = [1, 2, 3, 4].map(n => {
-        const filled = n <= remDoses;
-        const colorCls = !filled ? 'bg-slate-100' : isLowPen ? 'bg-amber-400' : 'bg-[#6366F1]';
-        return `<div class="h-2 rounded-full ${colorCls} transition-all"></div>`;
+        const isUsed = n <= usedDoses;
+        const barCls = isUsed
+          ? 'bg-slate-200'
+          : isLowPen
+            ? 'bg-amber-400'
+            : 'bg-[#6366F1]';
+        const labelText = isUsed ? `מנה ${n} ✓` : `מנה ${n}`;
+        const labelCls = isUsed ? 'text-slate-400 font-semibold' : (isLowPen ? 'text-amber-700 font-bold' : 'text-indigo-700 font-bold');
+        return `
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-full h-2 rounded-full ${barCls} transition-all"></div>
+            <span class="text-[9px] ${labelCls}">${labelText}</span>
+          </div>
+        `;
       }).join('');
       document.getElementById('dash-pen-low-alert').classList.toggle('hidden', !isLowPen);
 
@@ -3632,7 +3382,11 @@
 
       // Pen Inventory Settings
       const remDoses = typeof state.penRemaining === 'number' ? state.penRemaining : 4;
-      document.getElementById('inj-pen-pill').textContent = `${remDoses} נותרו`;
+      const usedDoses = Math.max(0, 4 - remDoses);
+      document.getElementById('inj-pen-pill').textContent = `נותרו ${remDoses}/4`;
+      document.getElementById('inj-pen-sub').textContent = remDoses === 4
+        ? 'עט מלא — טרם נלקחו ממנו מנות'
+        : `נלקחו ${usedDoses} מנות • נותרו ${remDoses} מנות לשימוש`;
       document.getElementById('inj-pen-remaining-num').textContent = String(remDoses);
 
       // History List
@@ -3840,14 +3594,8 @@
       }
     }
 
-    // ==================== RENDER: REMINDERS & SETTINGS TAB ====================
+    // ==================== RENDER: SETTINGS TAB ====================
     function renderWaterAndSettings() {
-      // Water Reminder Controls
-      document.getElementById('water-rem-enabled').checked = Boolean(state.settings.waterRemEnabled);
-      document.getElementById('water-rem-start').value = state.settings.waterRemStart || '08:00';
-      document.getElementById('water-rem-end').value = state.settings.waterRemEnd || '21:00';
-      document.getElementById('water-rem-interval').value = String(state.settings.waterRemInterval || '120');
-
       // Apple Health Mode Buttons
       const isReal = state.settings.shortcutMode === 'real';
       const btnReal = document.getElementById('mode-btn-real');
