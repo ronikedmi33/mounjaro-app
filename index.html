@@ -162,7 +162,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-base font-extrabold text-slate-900 leading-tight truncate">מעקב מונג׳רו</h1>
-            <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md shrink-0">v4.5</span>
+            <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md shrink-0">v4.6</span>
           </div>
           <p id="header-date-str" class="text-[11px] text-slate-500 font-medium truncate"></p>
         </div>
@@ -881,7 +881,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <span class="text-xs font-medium text-slate-700 block">פעילות גופנית ואימונים (Activity)</span>
-                <span class="text-[10px] text-slate-400">צעדים, קלוריות פעילות ואימונים</span>
+                <span class="text-[10px] text-slate-400">צעדים (מיזוג חכם שעון+אייפון), קלוריות פעילות ואימונים</span>
               </div>
               <label class="ios-switch">
                 <input id="health-sync-activity" type="checkbox" onchange="updateHealthSettings()" />
@@ -920,7 +920,7 @@
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-slate-900 text-sm">דוח רפואי וניהול נתונים</h3>
-            <span class="text-[10px] font-bold text-slate-400">גרסה v4.5</span>
+            <span class="text-[10px] font-bold text-slate-400">גרסה v4.6</span>
           </div>
           <button type="button" onclick="openDoctorReportModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
             <span>📄</span>
@@ -2416,7 +2416,7 @@
 
       // Resilient regex fallback for steps, kcal, sleep, weight, and workout fields
       const fallback = {};
-      ['steps', 'kcal', 'sleep', 'sleepDate', 'weight', 'weightDate', 'workout', 'workoutMins', 'workoutKcal', 'workoutDate'].forEach(key => {
+      ['steps', 'stepsStart', 'stepsEnd', 'stepsSource', 'kcal', 'sleep', 'sleepDate', 'weight', 'weightDate', 'workout', 'workoutMins', 'workoutKcal', 'workoutDate'].forEach(key => {
         const quotedRx = new RegExp(`["']?${key}["']?\\s*:\\s*"([^"]*)"`, 'i');
         const quotedMatch = text.match(quotedRx);
         if (quotedMatch && quotedMatch[1] !== undefined) {
@@ -2550,6 +2550,207 @@
       return toISODate(dt);
     }
 
+    // Parse full timestamp into epoch ms and track whether seconds are present
+    function parseFlexibleDateTimeMs(rawStr) {
+      if (!rawStr) return null;
+      const str = String(rawStr).trim();
+      if (!str) return null;
+
+      const monthMap = {
+        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+      };
+
+      const applyAmPm = (hour, ampm) => {
+        if (!ampm) return hour;
+        const lower = ampm.toLowerCase();
+        if (lower === 'pm' && hour < 12) return hour + 12;
+        if (lower === 'am' && hour === 12) return 0;
+        return hour;
+      };
+
+      // Apple Shortcuts default format: "22 Dec 2026 at 14:32" or "22 Dec 2026 at 2:32:15 PM"
+      const dmyMatch = str.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})(?:[^\d]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(am|pm))?)?/i);
+      if (dmyMatch) {
+        const day = parseInt(dmyMatch[1], 10);
+        const monIdx = monthMap[dmyMatch[2].slice(0, 3).toLowerCase()];
+        const year = parseInt(dmyMatch[3], 10);
+        const hour = applyAmPm(dmyMatch[4] !== undefined ? parseInt(dmyMatch[4], 10) : 0, dmyMatch[7]);
+        const minute = dmyMatch[5] !== undefined ? parseInt(dmyMatch[5], 10) : 0;
+        const second = dmyMatch[6] !== undefined ? parseInt(dmyMatch[6], 10) : 0;
+        if (monIdx !== undefined && !isNaN(day) && !isNaN(year)) {
+          return { ms: new Date(year, monIdx, day, hour, minute, second, 0).getTime(), hasSeconds: dmyMatch[6] !== undefined };
+        }
+      }
+
+      // ISO-like format: "2026-12-22 14:32:15" or "2026-12-22T14:32:15Z"
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(am|pm))?/i);
+      if (isoMatch) {
+        if (/(Z|[+-]\d{2}:?\d{2})$/i.test(str)) {
+          const parsedIso = new Date(str);
+          if (!isNaN(parsedIso.getTime())) {
+            return { ms: parsedIso.getTime(), hasSeconds: isoMatch[6] !== undefined };
+          }
+        }
+        const year = parseInt(isoMatch[1], 10);
+        const monIdx = parseInt(isoMatch[2], 10) - 1;
+        const day = parseInt(isoMatch[3], 10);
+        const hour = applyAmPm(parseInt(isoMatch[4], 10), isoMatch[7]);
+        const minute = parseInt(isoMatch[5], 10);
+        const second = isoMatch[6] !== undefined ? parseInt(isoMatch[6], 10) : 0;
+        return { ms: new Date(year, monIdx, day, hour, minute, second, 0).getTime(), hasSeconds: isoMatch[6] !== undefined };
+      }
+
+      // DD/MM/YYYY or DD.MM.YYYY with optional time
+      const dmySlash = str.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[^\d]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(am|pm))?)?/i);
+      if (dmySlash) {
+        const day = parseInt(dmySlash[1], 10);
+        const monIdx = parseInt(dmySlash[2], 10) - 1;
+        const year = parseInt(dmySlash[3], 10);
+        const hour = applyAmPm(dmySlash[4] !== undefined ? parseInt(dmySlash[4], 10) : 0, dmySlash[7]);
+        const minute = parseInt(dmySlash[5], 10);
+        const second = dmySlash[6] !== undefined ? parseInt(dmySlash[6], 10) : 0;
+        return { ms: new Date(year, monIdx, day, hour, minute, second, 0).getTime(), hasSeconds: dmySlash[6] !== undefined };
+      }
+
+      const fallback = new Date(str.replace(/\s+at\s+/i, ' '));
+      if (!isNaN(fallback.getTime())) {
+        return { ms: fallback.getTime(), hasSeconds: /:\d{2}:\d{2}/.test(str) };
+      }
+      return null;
+    }
+
+    function trimTrailingEmptyLines(lines) {
+      const copy = [...lines];
+      while (copy.length > 0 && !String(copy[copy.length - 1] || '').trim()) {
+        copy.pop();
+      }
+      return copy;
+    }
+
+    function mergeIntervals(intervals) {
+      if (intervals.length === 0) return [];
+      const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
+      const merged = [[sorted[0][0], sorted[0][1]]];
+      for (let i = 1; i < sorted.length; i++) {
+        const [s, e] = sorted[i];
+        const last = merged[merged.length - 1];
+        if (s <= last[1]) {
+          if (e > last[1]) last[1] = e;
+        } else {
+          merged.push([s, e]);
+        }
+      }
+      return merged;
+    }
+
+    function computeCoveredMs(startMs, endMs, mergedCovered) {
+      let covered = 0;
+      for (let i = 0; i < mergedCovered.length; i++) {
+        const [cs, ce] = mergedCovered[i];
+        if (ce <= startMs) continue;
+        if (cs >= endMs) break;
+        covered += Math.min(endMs, ce) - Math.max(startMs, cs);
+      }
+      return covered;
+    }
+
+    function getStepSourcePriority(srcStr) {
+      const s = String(srcStr || '').toLowerCase();
+      if (s.includes('watch') || s.includes('שעון')) return 1;
+      if (s.includes('iphone') || s.includes('אייפון')) return 2;
+      return 3;
+    }
+
+    // Deduplicate overlapping Watch/iPhone step samples using Apple Health priority order
+    function mergeStepSamples(data) {
+      if (!data.steps || !data.stepsStart || !data.stepsSource) return null;
+
+      const valLines = trimTrailingEmptyLines(String(data.steps).split(/\r?\n/));
+      const startLines = trimTrailingEmptyLines(String(data.stepsStart).split(/\r?\n/));
+      const endLines = data.stepsEnd ? trimTrailingEmptyLines(String(data.stepsEnd).split(/\r?\n/)) : [];
+      const srcLines = trimTrailingEmptyLines(String(data.stepsSource).split(/\r?\n/));
+
+      if (valLines.length === 0 || startLines.length === 0 || srcLines.length === 0) return null;
+      // Guard against wildly mismatched array lengths from a misconfigured Shortcut
+      if (Math.abs(valLines.length - startLines.length) > 2 || Math.abs(valLines.length - srcLines.length) > 2) {
+        return null;
+      }
+
+      const count = Math.min(valLines.length, startLines.length, srcLines.length);
+      const hasMatchingEnd = endLines.length >= count;
+
+      const samples = [];
+      for (let i = 0; i < count; i++) {
+        const val = extractFirstPositiveNumber(valLines[i]);
+        const startParsed = parseFlexibleDateTimeMs(startLines[i]);
+        if (val === null || val <= 0 || !startParsed) continue;
+
+        const endParsed = hasMatchingEnd ? parseFlexibleDateTimeMs(endLines[i]) : null;
+        const startMs = startParsed.ms;
+        let endMs = endParsed ? endParsed.ms : startMs;
+
+        // With minute-level Shortcuts timestamps, treat each minute as full [HH:MM:00, HH:MM+1:00)
+        if (!startParsed.hasSeconds && !(endParsed && endParsed.hasSeconds)) {
+          endMs = Math.max(startMs, endMs) + 60000;
+        }
+        if (endMs <= startMs) {
+          endMs = startMs + 60000;
+        }
+
+        samples.push({
+          val,
+          startMs,
+          endMs,
+          priority: getStepSourcePriority(srcLines[i])
+        });
+      }
+
+      if (samples.length === 0) return null;
+
+      let total = 0;
+      let watchSteps = 0;
+      let iphoneAdded = 0;
+      let otherAdded = 0;
+      let coveredIntervals = [];
+
+      // Priority order: Apple Watch (1) -> iPhone (2) -> Other (3)
+      for (const tier of [1, 2, 3]) {
+        const tierSamples = samples.filter(s => s.priority === tier);
+        if (tierSamples.length === 0) continue;
+
+        const mergedHigher = mergeIntervals(coveredIntervals);
+        const tierIntervals = [];
+
+        for (const s of tierSamples) {
+          if (tier === 1) {
+            total += s.val;
+            watchSteps += s.val;
+          } else {
+            const dur = s.endMs - s.startMs;
+            const covered = computeCoveredMs(s.startMs, s.endMs, mergedHigher);
+            const uncoveredRatio = Math.max(0, Math.min(1, (dur - covered) / dur));
+            const added = s.val * uncoveredRatio;
+            if (added > 0) {
+              total += added;
+              if (tier === 2) iphoneAdded += added;
+              else otherAdded += added;
+            }
+          }
+          tierIntervals.push([s.startMs, s.endMs]);
+        }
+
+        coveredIntervals = mergeIntervals([...coveredIntervals, ...tierIntervals]);
+      }
+
+      return {
+        total: Math.round(total),
+        watchSteps: Math.round(watchSteps),
+        iphoneAdded: Math.round(iphoneAdded),
+        otherAdded: Math.round(otherAdded)
+      };
+    }
+
     function parseAndApplyHealthSyncText(rawText) {
       if (!rawText || typeof rawText !== 'string') return false;
       const data = parseHealthPayloadObject(rawText);
@@ -2558,9 +2759,10 @@
       const today = getTodayISO();
       const updated = [];
 
-      // Steps, Active Calories & Optional Workout (from Actions app -> Find Workout)
+      // Steps (smart Watch+iPhone merge when timestamps & sources provided), Active Calories & Optional Workout
       if (state.settings.healthSyncActivity) {
-        const stepsNum = extractSumOfNumbers(data.steps);
+        const mergedSteps = mergeStepSamples(data);
+        const stepsNum = mergedSteps !== null ? mergedSteps.total : extractSumOfNumbers(data.steps);
         const kcalNum = extractSumOfNumbers(data.kcal);
         const existing = state.activityLogs[today] || { steps: 0, activeCalories: 0, workouts: [] };
         state.activityLogs[today] = {
@@ -2569,7 +2771,13 @@
           source: 'Apple Health',
           workouts: Array.isArray(existing.workouts) ? existing.workouts : []
         };
-        if (stepsNum !== null) updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים`);
+        if (stepsNum !== null) {
+          if (mergedSteps !== null && mergedSteps.watchSteps > 0 && mergedSteps.iphoneAdded > 0) {
+            updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים (${mergedSteps.watchSteps.toLocaleString('he-IL')} שעון + ${mergedSteps.iphoneAdded.toLocaleString('he-IL')} אייפון)`);
+          } else {
+            updated.push(`${Math.round(stepsNum).toLocaleString('he-IL')} צעדים`);
+          }
+        }
         if (kcalNum !== null) updated.push(`${Math.round(kcalNum)} קק״ל`);
 
         // Optional Workout from Actions app -> Find Workout (supports multiline lists by picking first entry)
@@ -3086,10 +3294,18 @@
       const steps = todayAct.steps || 0;
       const stepPct = Math.min(100, Math.round((steps / stepGoal) * 100));
 
+      // Count workouts strictly within the current Israeli calendar week (Sunday–Saturday)
+      const todayObj = new Date(today + 'T12:00:00');
+      const weekStartOffset = -todayObj.getDay();
+      const currentWeekDates = [];
+      for (let i = 0; i < 7; i++) {
+        currentWeekDates.push(offsetDateISO(today, weekStartOffset + i));
+      }
+
       let weeklyWorkoutsCount = 0;
       let latestWeeklyWorkout = null;
       let latestWeeklyWorkoutDate = '';
-      last7Dates.forEach(d => {
+      currentWeekDates.forEach(d => {
         const log = state.activityLogs[d];
         if (log && Array.isArray(log.workouts) && log.workouts.length > 0) {
           weeklyWorkoutsCount += log.workouts.length;
@@ -3100,19 +3316,20 @@
       latestWeeklyWorkoutDateCache = latestWeeklyWorkoutDate || today;
 
       document.getElementById('dash-activity-source').textContent = todayAct.source || 'Apple Health';
-      document.getElementById('dash-activity-weekly').textContent = weeklyWorkoutsCount > 0
-        ? `${weeklyWorkoutsCount} אימונים השבוע ✅`
-        : '0 אימונים ב-7 הימים האחרונים';
+      document.getElementById('dash-activity-weekly').textContent = weeklyWorkoutsCount === 1
+        ? 'אימון 1 השבוע ✅'
+        : weeklyWorkoutsCount > 1
+          ? `${weeklyWorkoutsCount} אימונים השבוע ✅`
+          : '0 אימונים השבוע';
       document.getElementById('dash-activity-steps').textContent = steps.toLocaleString('he-IL');
       document.getElementById('dash-activity-step-goal').textContent = stepGoal.toLocaleString('he-IL');
       document.getElementById('dash-activity-step-pct').textContent = `${stepPct}%`;
       document.getElementById('dash-activity-step-bar').style.width = `${stepPct}%`;
-      document.getElementById('dash-activity-calories').textContent = `${todayAct.activeCalories || 0} קק״ל`;
+      document.getElementById('dash-activity-calories').textContent = `${(todayAct.activeCalories || 0).toLocaleString('he-IL')} קק״ל`;
 
       if (latestWeeklyWorkout) {
-        const whenLabel = latestWeeklyWorkoutDate === today ? 'היום' : formatShortDate(latestWeeklyWorkoutDate);
         document.getElementById('dash-activity-workout-icon').textContent = getWorkoutIcon(latestWeeklyWorkout.type);
-        document.getElementById('dash-activity-workout-label').textContent = `האימון השבועי (${whenLabel})`;
+        document.getElementById('dash-activity-workout-label').textContent = `האימון השבועי (${formatShortDate(latestWeeklyWorkoutDate)})`;
         document.getElementById('dash-activity-workout').textContent = `${latestWeeklyWorkout.type} (${latestWeeklyWorkout.duration} דק׳)`;
       } else {
         document.getElementById('dash-activity-workout-icon').textContent = '🏋️‍♀️';
