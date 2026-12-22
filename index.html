@@ -162,7 +162,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-base font-extrabold text-slate-900 leading-tight truncate">מעקב מונג׳רו</h1>
-            <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md shrink-0">v4.4</span>
+            <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md shrink-0">v4.5</span>
           </div>
           <p id="header-date-str" class="text-[11px] text-slate-500 font-medium truncate"></p>
         </div>
@@ -261,12 +261,17 @@
           </div>
           <!-- 4-Dose Visual Segments -->
           <div id="dash-pen-dots" class="grid grid-cols-4 gap-1.5"></div>
-          <!-- Low Pen Prescription Reminder CTA (Shown when <= 1 dose left) -->
-          <div id="dash-pen-low-alert" class="hidden pt-1 flex items-center justify-between gap-2 border-t border-amber-100">
-            <span class="text-[11px] font-bold text-amber-800">⚠️ זמן לבקש מרשם חדש מקופ״ח</span>
-            <button type="button" onclick="addPrescriptionReminderToGoogleCalendar()" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl active:scale-95 transition shrink-0">
-              📅 תזכורת ביומן
-            </button>
+          <!-- Low Pen Actions (Shown when <= 1 dose left) -->
+          <div id="dash-pen-low-alert" class="hidden pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-amber-100">
+            <span class="text-[11px] font-bold text-amber-800">⚠️ סיום עט / הזמנת מרשם</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="startFreshPen()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl active:scale-95 transition shrink-0">
+                🆕 פתחתי עט חדש
+              </button>
+              <button type="button" onclick="addPrescriptionReminderToGoogleCalendar()" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl active:scale-95 transition shrink-0">
+                📅 תזכורת
+              </button>
+            </div>
           </div>
         </div>
 
@@ -312,37 +317,6 @@
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
               <div id="dash-goal-bar" class="h-full bg-gradient-to-l from-[#10B981] to-teal-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
-          </div>
-        </div>
-
-        <!-- Daily Light Check-in Card (Protein Meals & Supplements) -->
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">✨</div>
-              <div>
-                <h2 class="font-bold text-slate-900 text-sm">צ׳ק-אין יומי קליל</h2>
-                <p class="text-[10px] text-slate-400">סימון מהיר בלי ספירת קלוריות</p>
-              </div>
-            </div>
-            <button type="button" onclick="openSupplementsModal()" class="text-[11px] font-bold text-slate-500 hover:text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">
-              ערוך תוספים
-            </button>
-          </div>
-
-          <!-- 3-Meal Protein Check -->
-          <div class="bg-slate-50/80 rounded-2xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-slate-700">🥚 מנת חלבון בארוחות היום:</span>
-              <span id="dash-protein-count" class="text-[10px] font-extrabold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full">0/3 ארוחות</span>
-            </div>
-            <div id="dash-protein-pills" class="grid grid-cols-3 gap-1.5"></div>
-          </div>
-
-          <!-- Daily Supplements / Vitamins Check -->
-          <div class="space-y-1.5">
-            <span class="text-[11px] font-extrabold text-slate-700 block px-0.5">💊 תוספים וויטמינים להיום:</span>
-            <div id="dash-supplements-pills" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
@@ -424,7 +398,7 @@
                 <p id="dash-activity-calories" class="text-xs font-extrabold text-slate-900 truncate">0 קק״ל</p>
               </div>
             </div>
-            <button type="button" onclick="openDateInJournal(getTodayISO())" class="bg-slate-50 hover:bg-rose-50/60 rounded-2xl p-2.5 flex items-center gap-2 text-right transition active:scale-95">
+            <button type="button" onclick="openDateInJournal(latestWeeklyWorkoutDateCache || getTodayISO())" class="bg-slate-50 hover:bg-rose-50/60 rounded-2xl p-2.5 flex items-center gap-2 text-right transition active:scale-95">
               <span id="dash-activity-workout-icon" class="text-base">🏋️‍♀️</span>
               <div class="min-w-0">
                 <p id="dash-activity-workout-label" class="text-[10px] text-slate-400">האימון השבועי</p>
@@ -525,8 +499,8 @@
             <!-- Rendered by JS -->
           </div>
 
-          <!-- Visual Legend -->
-          <div class="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 mt-3.5 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+          <!-- Visual Legend (Clean: Injections, Weigh-ins, Workouts, Symptoms/Notes) -->
+          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 mt-3.5 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
             <span class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-[#6366F1]"></span> הזרקה
             </span>
@@ -534,10 +508,7 @@
               <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span> שקילה
             </span>
             <span class="flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> שינה
-            </span>
-            <span class="flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> פעילות
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> אימון
             </span>
             <span class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span> תופעות / הערות
@@ -890,7 +861,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <span class="text-xs font-medium text-slate-700 block">קליטת שקילות משקל (Weight)</span>
-                <span class="text-[10px] text-slate-400">משיכה מ-Apple Health (כולל Zepp Life)</span>
+                <span class="text-[10px] text-slate-400">מתעדכן ביום השקילה הקבוע בלבד (למניעת כפילויות)</span>
               </div>
               <label class="ios-switch">
                 <input id="health-sync-weight" type="checkbox" onchange="updateHealthSettings()" />
@@ -949,7 +920,7 @@
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-slate-900 text-sm">דוח רפואי וניהול נתונים</h3>
-            <span class="text-[10px] font-bold text-slate-400">גרסה v4.4</span>
+            <span class="text-[10px] font-bold text-slate-400">גרסה v4.5</span>
           </div>
           <button type="button" onclick="openDoctorReportModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs py-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
             <span>📄</span>
@@ -1024,6 +995,15 @@
           <div id="modal-dose-pills" class="grid grid-cols-3 gap-2"></div>
         </div>
 
+        <!-- Fresh Pen Toggle -->
+        <label for="modal-inj-new-pen" class="flex items-center justify-between gap-3 bg-indigo-50/70 border border-indigo-200/70 rounded-2xl p-3 cursor-pointer">
+          <div>
+            <p class="text-xs font-extrabold text-indigo-900">🖊️ פותחת עט / מזרק חדש היום</p>
+            <p id="modal-new-pen-hint" class="text-[10px] text-indigo-700 mt-0.5">הפעילי אם זו המנה הראשונה (1 מתוך 4) במזרק חדש</p>
+          </div>
+          <input id="modal-inj-new-pen" type="checkbox" onchange="toggleModalNewPenHint()" class="w-5 h-5 accent-[#6366F1] rounded shrink-0" />
+        </label>
+
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1.5">מיקום הזרקה (מומלץ מסומן ב-🎯)</label>
           <div id="modal-site-pills" class="grid grid-cols-2 gap-2"></div>
@@ -1096,21 +1076,6 @@
           <span>📋</span>
           <span>העתק דוח מלא לשליחה בוואטסאפ</span>
         </button>
-      </div>
-    </div>
-
-    <!-- ==================== MODAL: CUSTOMIZE SUPPLEMENTS ==================== -->
-    <div id="supplements-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-900">התוספים והויטמינים שלי 💊</h3>
-          <button type="button" onclick="closeModal('supplements-modal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-xs">✕</button>
-        </div>
-        <div id="supplements-edit-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
-        <div class="flex items-center gap-2 pt-1">
-          <input id="new-supplement-input" type="text" placeholder="שם תוסף (למשל: אלקטרוליטים)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800" />
-          <button type="button" onclick="addCustomSupplement()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl active:scale-95 transition">+ הוסף</button>
-        </div>
       </div>
     </div>
 
@@ -1190,14 +1155,6 @@
       'high intensity interval training': 'אימון כוח'
     };
 
-    const DEFAULT_SUPPLEMENTS = ['ויטמין D', 'B12', 'מגנזיום'];
-
-    const PROTEIN_MEALS = [
-      { id: 'breakfast', label: 'בוקר' },
-      { id: 'lunch', label: 'צהריים' },
-      { id: 'dinner', label: 'ערב' }
-    ];
-
     const NSV_PRESETS = [
       'בגד יושב משוחרר יותר 👗',
       'עלייה באנרגיה ⚡',
@@ -1224,6 +1181,7 @@
     let journalViewMonth = new Date().getMonth();
     let modalSelectedDose = '5';
     let modalSelectedSite = 'abdomen-right';
+    let latestWeeklyWorkoutDateCache = '';
     let bannerTimer = null;
 
     // ==================== ENVIRONMENT & PWA ICON ====================
@@ -1275,6 +1233,13 @@
     function offsetDateISO(baseISO, deltaDays) {
       const d = new Date(baseISO + 'T12:00:00');
       d.setDate(d.getDate() + deltaDays);
+      return toISODate(d);
+    }
+
+    function findMostRecentWeighInDate(refISO, targetDayOfWeek) {
+      const d = new Date(refISO + 'T12:00:00');
+      const diff = (d.getDay() - targetDayOfWeek + 7) % 7;
+      d.setDate(d.getDate() - diff);
       return toISODate(d);
     }
 
@@ -1413,8 +1378,7 @@
           { id: 203, date: inj3, weight: 79.8 },
           { id: 204, date: inj4, weight: 78.7 },
           { id: 205, date: inj5, weight: 77.6 },
-          { id: 206, date: inj6, weight: 76.4 },
-          { id: 207, date: today, weight: 75.9 }
+          { id: 206, date: inj6, weight: 76.4 }
         ],
         dailyLogs: {
           [inj5]: { symptoms: ['ירידה בתיאבון', 'עייפות'], note: 'יום ראשון של מינון 5 מ״ג, הרגשתי עייפות קלה בערב.' },
@@ -1431,53 +1395,22 @@
           [today]: { hours: 7.5, quality: 'טובה', source: 'Apple Health' }
         },
         activityLogs: {
-          [d6]: {
-            steps: 7850,
-            activeCalories: 310,
-            source: 'Apple Health',
-            workouts: [{ id: 301, type: 'פילאטיס', duration: 50, calories: 190 }]
-          },
-          [d4]: {
-            steps: 9640,
-            activeCalories: 430,
-            source: 'Apple Health',
-            workouts: [{ id: 302, type: 'אימון כוח', duration: 45, calories: 250 }]
-          },
-          [inj6]: {
-            steps: 6120,
-            activeCalories: 215,
-            source: 'Apple Health',
-            workouts: [{ id: 303, type: 'הליכה', duration: 30, calories: 120 }]
-          },
           [d2]: {
-            steps: 4950,
-            activeCalories: 160,
+            steps: 6420,
+            activeCalories: 390,
             source: 'Apple Health',
-            workouts: []
-          },
-          [d1]: {
-            steps: 8910,
-            activeCalories: 410,
-            source: 'Apple Health',
-            workouts: [{ id: 304, type: 'פילאטיס', duration: 45, calories: 170 }]
+            workouts: [{ id: 305, type: 'אימון כוח', duration: 45, calories: 250 }]
           },
           [today]: {
             steps: 8420,
             activeCalories: 390,
             source: 'Apple Health',
-            workouts: [{ id: 305, type: 'אימון כוח', duration: 40, calories: 220 }]
+            workouts: []
           }
         },
         stepGoal: 8000,
         goalWeight: 68.0,
         penRemaining: 2,
-        supplementsList: [...DEFAULT_SUPPLEMENTS],
-        supplementLogs: {
-          [today]: ['ויטמין D', 'B12']
-        },
-        proteinLogs: {
-          [today]: { breakfast: true, lunch: true, dinner: false }
-        },
         nsvLogs: [
           { id: 401, date: inj5, text: 'הג׳ינס הישן נסגר בלי מאמץ 👗', waistCm: null },
           { id: 402, date: today, text: 'הרבה יותר אנרגיה בבוקר ⚡', waistCm: 86 }
@@ -1498,7 +1431,8 @@
           healthSyncActivity: true,
           shortcutMode: isIOSDevice() ? 'real' : 'demo',
           pullShortcutName: 'MounjaroPull',
-          lastHealthSyncTime: ''
+          lastHealthSyncTime: '',
+          cleanedV45: true
         }
       };
     }
@@ -1521,9 +1455,6 @@
             dailyLogs: parsed.dailyLogs || {},
             sleepLogs: parsed.sleepLogs || {},
             activityLogs: parsed.activityLogs || {},
-            supplementsList: Array.isArray(parsed.supplementsList) ? parsed.supplementsList : [...DEFAULT_SUPPLEMENTS],
-            supplementLogs: parsed.supplementLogs || {},
-            proteinLogs: parsed.proteinLogs || {},
             nsvLogs: Array.isArray(parsed.nsvLogs) ? parsed.nsvLogs : [],
             settings: {
               ...defaults.settings,
@@ -1558,6 +1489,49 @@
               entry.quality = deriveSleepQuality(corrected);
             }
           });
+
+          // One-time v4.5 cleanup: remove duplicate synced non-Tuesday weigh-ins and duplicate workouts
+          if (!parsed.settings || !parsed.settings.cleanedV45) {
+            const weighInDay = Number(state.settings.weightRemDay ?? 2);
+            const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+            const earliestDate = sortedW.length > 0 ? sortedW[0].date : null;
+            state.weights = sortedW.filter(w => {
+              const d = new Date(w.date + 'T12:00:00');
+              return d.getDay() === weighInDay || w.date === earliestDate;
+            });
+
+            // 1) Deduplicate identical workouts inside the same day
+            Object.keys(state.activityLogs).forEach(dateKey => {
+              const act = state.activityLogs[dateKey];
+              if (act && Array.isArray(act.workouts) && act.workouts.length > 1) {
+                const deduped = [];
+                act.workouts.forEach(w => {
+                  const dup = deduped.some(x => x.type === w.type && Math.abs((x.duration || 0) - (w.duration || 0)) <= 2);
+                  if (!dup) deduped.push(w);
+                });
+                act.workouts = deduped;
+              }
+            });
+
+            // 2) Cross-day dedupe within 5 days (removes stray fallback copy on today if workout already exists on Sunday)
+            const seenWorkoutsRecent = [];
+            Object.keys(state.activityLogs).sort().forEach(dateKey => {
+              const act = state.activityLogs[dateKey];
+              if (!act || !Array.isArray(act.workouts) || act.workouts.length === 0) return;
+              const dMs = new Date(dateKey + 'T12:00:00').getTime();
+              act.workouts = act.workouts.filter(w => {
+                const dupFound = seenWorkoutsRecent.some(prev => {
+                  const diffDays = Math.abs(dMs - prev.dMs) / (1000 * 60 * 60 * 24);
+                  return diffDays > 0 && diffDays <= 5 && prev.type === w.type && Math.abs((prev.duration || 0) - (w.duration || 0)) <= 2;
+                });
+                if (dupFound) return false;
+                seenWorkoutsRecent.push({ dMs, type: w.type, duration: w.duration });
+                return true;
+              });
+            });
+
+            state.settings.cleanedV45 = true;
+          }
         } else {
           state = createDefaultState();
         }
@@ -1792,8 +1766,23 @@
       document.getElementById('modal-inj-time').value = state.settings.injReminderTime || `${hh}:${mm}`;
       document.getElementById('modal-inj-note').value = '';
 
+      const newPenCheckbox = document.getElementById('modal-inj-new-pen');
+      if (newPenCheckbox) {
+        newPenCheckbox.checked = (state.penRemaining === 0);
+        toggleModalNewPenHint();
+      }
+
       renderInjectionModalPills();
       openModal('injection-modal');
+    }
+
+    function toggleModalNewPenHint() {
+      const checkbox = document.getElementById('modal-inj-new-pen');
+      const hint = document.getElementById('modal-new-pen-hint');
+      if (!checkbox || !hint) return;
+      hint.textContent = checkbox.checked
+        ? 'אחרי השמירה יוגדר עט חדש עם 3/4 מנות שנותרו'
+        : 'הפעילי אם זו המנה הראשונה (1 מתוך 4) במזרק חדש';
     }
 
     function renderInjectionModalPills() {
@@ -1845,6 +1834,7 @@
       const date = document.getElementById('modal-inj-date').value || getTodayISO();
       const time = document.getElementById('modal-inj-time').value || '20:30';
       const note = document.getElementById('modal-inj-note').value.trim();
+      const isFreshPen = Boolean(document.getElementById('modal-inj-new-pen')?.checked);
 
       state.injections.push({
         id: Date.now(),
@@ -1852,11 +1842,13 @@
         time,
         dose: modalSelectedDose,
         site: modalSelectedSite,
-        note
+        note: isFreshPen ? (note ? `${note} (עט חדש)` : 'עט חדש') : note
       });
 
-      // Decrement remaining doses in current pen (auto-wraps to 4 if starting next pen)
-      if (typeof state.penRemaining === 'number') {
+      if (isFreshPen) {
+        // Fresh 4-dose pen minus today's 1st dose = 3 doses left
+        state.penRemaining = 3;
+      } else if (typeof state.penRemaining === 'number') {
         state.penRemaining = state.penRemaining > 1 ? state.penRemaining - 1 : 4;
       }
 
@@ -1867,7 +1859,10 @@
       saveState();
       closeModal('injection-modal');
       renderAll();
-      if (state.penRemaining === 1) {
+
+      if (isFreshPen) {
+        showBanner('עט חדש נפתח והזריקה תועדה! 🖊️', `${modalSelectedDose} מ״ג ב${getSiteLabel(modalSelectedSite)} — נותרו 3/4 מנות בעט החדש.`, '🖊️', 'bg-indigo-100 text-indigo-700');
+      } else if (state.penRemaining === 1) {
         showBanner('הזריקה תועדה • נותרה מנה 1 בעט! 🖊️', 'מומלץ להזמין מרשם חדש מקופת החולים השבוע.', '🖊️', 'bg-amber-100 text-amber-800');
       } else {
         showBanner('הזריקה תועדה בהצלחה!', `${modalSelectedDose} מ״ג ב${getSiteLabel(modalSelectedSite)} (${formatShortDate(date)})`, '💉', 'bg-indigo-100 text-indigo-700');
@@ -1939,75 +1934,6 @@
       openExternalCalendarUrl(`https://calendar.google.com/calendar/render?${params.toString()}`);
     }
 
-    // ==================== DAILY CHECK-IN (PROTEIN & SUPPLEMENTS) ====================
-    function toggleProteinMeal(mealId) {
-      const today = getTodayISO();
-      if (!state.proteinLogs[today]) {
-        state.proteinLogs[today] = { breakfast: false, lunch: false, dinner: false };
-      }
-      state.proteinLogs[today][mealId] = !state.proteinLogs[today][mealId];
-      saveState();
-      renderDashboard();
-    }
-
-    function toggleDailySupplement(name) {
-      const today = getTodayISO();
-      if (!Array.isArray(state.supplementLogs[today])) {
-        state.supplementLogs[today] = [];
-      }
-      const idx = state.supplementLogs[today].indexOf(name);
-      if (idx === -1) {
-        state.supplementLogs[today].push(name);
-      } else {
-        state.supplementLogs[today].splice(idx, 1);
-      }
-      saveState();
-      renderDashboard();
-    }
-
-    function openSupplementsModal() {
-      renderSupplementsEditList();
-      openModal('supplements-modal');
-    }
-
-    function renderSupplementsEditList() {
-      const list = state.supplementsList || [];
-      const el = document.getElementById('supplements-edit-list');
-      if (!el) return;
-      if (list.length === 0) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">אין תוספים ברשימה עדיין.</p>`;
-        return;
-      }
-      el.innerHTML = list.map((item, idx) => `
-        <div class="flex items-center justify-between bg-slate-50 rounded-2xl px-3 py-2 border border-slate-100">
-          <span class="text-xs font-bold text-slate-800">💊 ${escapeHtml(item)}</span>
-          <button type="button" onclick="removeCustomSupplement(${idx})" class="text-[11px] font-bold text-rose-500 px-2 py-0.5">הסר</button>
-        </div>
-      `).join('');
-    }
-
-    function addCustomSupplement() {
-      const inp = document.getElementById('new-supplement-input');
-      const val = (inp.value || '').trim();
-      if (!val) return;
-      if (!Array.isArray(state.supplementsList)) state.supplementsList = [];
-      if (!state.supplementsList.includes(val)) {
-        state.supplementsList.push(val);
-        saveState();
-      }
-      inp.value = '';
-      renderSupplementsEditList();
-      renderDashboard();
-    }
-
-    function removeCustomSupplement(idx) {
-      if (!Array.isArray(state.supplementsList)) return;
-      state.supplementsList.splice(idx, 1);
-      saveState();
-      renderSupplementsEditList();
-      renderDashboard();
-    }
-
     // ==================== NON-SCALE VICTORIES & MEASUREMENTS ====================
     function applyNsvPreset(text) {
       const inp = document.getElementById('nsv-text-input');
@@ -2054,7 +1980,7 @@
       const sortedW = getSortedWeights();
       const today = getTodayISO();
 
-      // 1. Post-injection sleep & steps pattern (48h after injection vs other days)
+      // 1. Post-injection sleep pattern (48h after injection vs other days)
       if (sortedInj.length > 0 && Object.keys(state.sleepLogs).length >= 3) {
         const postInjDates = new Set();
         sortedInj.forEach(inj => {
@@ -2084,13 +2010,13 @@
       }
 
       // 2. Strength workout within last 48h water-retention reassurance
-      const recentDates = [today, offsetDateISO(today, -1)];
+      const recentDates = [today, offsetDateISO(today, -1), offsetDateISO(today, -2)];
       const hadStrengthRecently = recentDates.some(d => {
         const act = state.activityLogs[d];
         return act && Array.isArray(act.workouts) && act.workouts.some(w => w.type === 'אימון כוח');
       });
       if (hadStrengthRecently) {
-        insights.push('ביצעת אימון כוח ב-48 השעות האחרונות — אם המשקל עומד או עולה ב-0.2–0.5 ק״ג, זו אגירת נוזלים טבעית של שריר ולא שומן.');
+        insights.push('ביצעת אימון כוח לאחרונה — אם המשקל עומד או עולה מעט, זו אגירת נוזלים טבעית של שריר ולא שומן.');
       }
 
       // 3. Dosage performance insight
@@ -2104,15 +2030,8 @@
         }
       }
 
-      // 4. Protein & consistency fallback insight
-      const todayProt = state.proteinLogs[today];
-      const protDone = todayProt ? Object.values(todayProt).filter(Boolean).length : 0;
-      if (insights.length < 2) {
-        insights.push(
-          protDone >= 2
-            ? `היום סימנת כבר ${protDone}/3 ארוחות חלבון — שמירה על חלבון מגנה על מסת השריר ומפחיתה נשנושים בערב.`
-            : 'טיפ יומי: שילוב מנת חלבון בכל אחת מ-3 הארוחות העיקריות מחזק את תחושת השובע של מונג׳רו ושומר על האנרגיה.'
-        );
+      if (insights.length === 0) {
+        insights.push('המשיכי לסנכרן מהשעון ולתעד שקילות וזריקות בימי שלישי — התובנות האישיות יופיעו כאן אוטומטית.');
       }
 
       return insights.slice(0, 3);
@@ -2396,7 +2315,9 @@
       if (state.settings.healthSyncWeight) {
         const sortedW = getSortedWeights();
         const latest = sortedW.length > 0 ? sortedW[sortedW.length - 1].weight : 75.8;
-        upsertWeight(today, latest);
+        const targetDay = Number(state.settings.weightRemDay ?? 2);
+        const wDate = new Date().getDay() === targetDay ? today : findMostRecentWeighInDate(today, targetDay);
+        upsertWeight(wDate, latest);
         updated.push(`${latest} ק״ג`);
       }
 
@@ -2495,7 +2416,7 @@
 
       // Resilient regex fallback for steps, kcal, sleep, weight, and workout fields
       const fallback = {};
-      ['steps', 'kcal', 'sleep', 'sleepDate', 'weight', 'workout', 'workoutMins', 'workoutKcal', 'workoutDate'].forEach(key => {
+      ['steps', 'kcal', 'sleep', 'sleepDate', 'weight', 'weightDate', 'workout', 'workoutMins', 'workoutKcal', 'workoutDate'].forEach(key => {
         const quotedRx = new RegExp(`["']?${key}["']?\\s*:\\s*"([^"]*)"`, 'i');
         const quotedMatch = text.match(quotedRx);
         if (quotedMatch && quotedMatch[1] !== undefined) {
@@ -2655,14 +2576,26 @@
         if (data.workout || data.workoutMins) {
           const wName = normalizeHebrewWorkoutName(data.workout);
           const wMins = parseWorkoutDurationMinutes(data.workoutMins);
-          const wDate = parseFlexibleWorkoutDate(data.workoutDate) || today;
+          const parsedWDate = parseFlexibleWorkoutDate(data.workoutDate);
           if (wMins !== null && wMins >= 5 && wMins <= 600) {
+            let duplicateInRecentDays = false;
+            if (!parsedWDate) {
+              for (let i = 0; i <= 6; i++) {
+                const checkLog = state.activityLogs[offsetDateISO(today, -i)];
+                if (checkLog && Array.isArray(checkLog.workouts) &&
+                    checkLog.workouts.some(w => w.type === wName && Math.abs((w.duration || 0) - wMins) <= 2)) {
+                  duplicateInRecentDays = true;
+                  break;
+                }
+              }
+            }
+            const wDate = parsedWDate || today;
             const targetAct = state.activityLogs[wDate] || { steps: 0, activeCalories: 0, source: 'Apple Health', workouts: [] };
             if (!Array.isArray(targetAct.workouts)) targetAct.workouts = [];
             const meta = WORKOUT_TYPES.find(w => w.id === wName) || { kcalPerMin: 5 };
             const wKcal = extractFirstPositiveNumber(data.workoutKcal) || Math.round(wMins * meta.kcalPerMin);
             const alreadyExists = targetAct.workouts.some(w => w.type === wName && Math.abs((w.duration || 0) - wMins) <= 2);
-            if (!alreadyExists) {
+            if (!alreadyExists && !duplicateInRecentDays) {
               targetAct.workouts.push({
                 id: Date.now() + 1,
                 type: wName,
@@ -2741,17 +2674,37 @@
         }
       }
 
-      // Weight (e.g. from Zepp Life -> Apple Health)
+      // Weight (only recorded on weigh-in day or when weightDate is explicitly provided — prevents bogus dots on non-weigh-in days!)
       if (state.settings.healthSyncWeight) {
         const weightNum = extractFirstPositiveNumber(data.weight);
         if (weightNum !== null && weightNum >= 25 && weightNum <= 300) {
-          upsertWeight(today, weightNum);
-          updated.push(`${(Math.round(weightNum * 10) / 10).toFixed(1)} ק״ג`);
+          const rounded = Math.round(weightNum * 10) / 10;
+          const explicitWDate = parseFlexibleWorkoutDate(data.weightDate);
+
+          if (explicitWDate) {
+            upsertWeight(explicitWDate, rounded);
+            updated.push(`${rounded.toFixed(1)} ק״ג`);
+          } else {
+            const weighInDay = Number(state.settings.weightRemDay ?? 2);
+            const isWeighInDayToday = new Date().getDay() === weighInDay;
+            const sortedW = getSortedWeights();
+            const lastW = sortedW.length > 0 ? sortedW[sortedW.length - 1].weight : null;
+            const weightChanged = lastW === null || Math.abs(rounded - lastW) >= 0.05;
+
+            if (isWeighInDayToday) {
+              upsertWeight(today, rounded);
+              updated.push(`${rounded.toFixed(1)} ק״ג`);
+            } else if (weightChanged) {
+              const targetDate = findMostRecentWeighInDate(today, weighInDay);
+              upsertWeight(targetDate, rounded);
+              updated.push(`${rounded.toFixed(1)} ק״ג (${formatShortDate(targetDate)})`);
+            }
+          }
         }
       }
 
       if (updated.length === 0) {
-        showBanner('לא נמצאו נתונים חדשים', 'הפלט נקרא בהצלחה אך כל השדות היו ריקים.', 'ℹ️', 'bg-slate-100 text-slate-700');
+        showBanner('לא נמצאו נתונים חדשים', 'הפלט נקרא בהצלחה אך כל השדות היו ריקים או כבר מעודכנים.', 'ℹ️', 'bg-slate-100 text-slate-700');
         return true;
       }
 
@@ -2798,7 +2751,7 @@
         state = {
           ...defaults,
           ...parsed,
-          settings: { ...defaults.settings, ...(parsed.settings || {}) }
+          settings: { ...defaults.settings, ...(parsed.settings || {}), cleanedV45: true }
         };
         saveState();
         closeModal('restore-modal');
@@ -2810,7 +2763,7 @@
     }
 
     function confirmClearAllData() {
-      const prevSettings = { ...state.settings, lastHealthSyncTime: '' };
+      const prevSettings = { ...state.settings, lastHealthSyncTime: '', cleanedV45: true };
       state = {
         injections: [],
         weights: [],
@@ -2820,9 +2773,6 @@
         stepGoal: state.stepGoal || 8000,
         goalWeight: state.goalWeight || 68.0,
         penRemaining: 4,
-        supplementsList: [...DEFAULT_SUPPLEMENTS],
-        supplementLogs: {},
-        proteinLogs: {},
         nsvLogs: [],
         settings: prevSettings
       };
@@ -3069,43 +3019,6 @@
         document.getElementById('dash-goal-bar').style.width = '0%';
       }
 
-      // 2B. Daily Light Check-in (Protein & Supplements)
-      const todayProt = state.proteinLogs[today] || { breakfast: false, lunch: false, dinner: false };
-      const protDoneCount = PROTEIN_MEALS.filter(m => todayProt[m.id]).length;
-      document.getElementById('dash-protein-count').textContent = `${protDoneCount}/3 ארוחות`;
-      document.getElementById('dash-protein-pills').innerHTML = PROTEIN_MEALS.map(m => {
-        const active = Boolean(todayProt[m.id]);
-        return `
-          <button type="button" onclick="toggleProteinMeal('${m.id}')" class="py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 ${
-            active
-              ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
-              : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50/50'
-          }">
-            ${active ? '✓ ' : ''}${m.label}
-          </button>
-        `;
-      }).join('');
-
-      const suppList = state.supplementsList || [];
-      const todaySupps = Array.isArray(state.supplementLogs[today]) ? state.supplementLogs[today] : [];
-      const suppEl = document.getElementById('dash-supplements-pills');
-      if (suppList.length === 0) {
-        suppEl.innerHTML = `<span class="text-[11px] text-slate-400">לחצי על "ערוך תוספים" להוספה</span>`;
-      } else {
-        suppEl.innerHTML = suppList.map(s => {
-          const taken = todaySupps.includes(s);
-          return `
-            <button type="button" onclick="toggleDailySupplement('${escapeHtml(s)}')" class="px-3 py-1.5 rounded-2xl text-[11px] font-bold border transition active:scale-95 ${
-              taken
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-            }">
-              ${taken ? '✓ ' : ''}${escapeHtml(s)}
-            </button>
-          `;
-        }).join('');
-      }
-
       // 3. Sleep Summary
       const last7Dates = [];
       for (let i = 6; i >= 0; i--) {
@@ -3184,6 +3097,7 @@
           latestWeeklyWorkoutDate = d;
         }
       });
+      latestWeeklyWorkoutDateCache = latestWeeklyWorkoutDate || today;
 
       document.getElementById('dash-activity-source').textContent = todayAct.source || 'Apple Health';
       document.getElementById('dash-activity-weekly').textContent = weeklyWorkoutsCount > 0
@@ -3283,17 +3197,16 @@
 
         const hasInj = injDates.has(iso);
         const hasWeight = weightDates.has(iso);
-        const hasSleep = Boolean(state.sleepLogs[iso]);
         const act = state.activityLogs[iso];
-        const hasActivity = Boolean(act && ((act.steps || 0) > 0 || (act.workouts && act.workouts.length > 0)));
+        // Show red dot ONLY for actual workouts logged (NOT daily steps) and NO sleep dot
+        const hasWorkout = Boolean(act && Array.isArray(act.workouts) && act.workouts.length > 0);
         const dlog = state.dailyLogs[iso];
         const hasNote = Boolean(dlog && ((dlog.symptoms && dlog.symptoms.length > 0) || dlog.note));
 
         const dots = [];
         if (hasInj) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-[#6366F1]"></span>');
         if (hasWeight) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>');
-        if (hasSleep) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>');
-        if (hasActivity) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>');
+        if (hasWorkout) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>');
         if (hasNote) dots.push('<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>');
 
         gridHtml += `
